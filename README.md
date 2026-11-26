@@ -1,0 +1,99 @@
+# ♻ ReCircula Campus
+
+**Préstamo y reparación de tecnología estudiantil.** Es un MVP para reducir compras innecesarias y residuos mediante el préstamo de calculadoras, periféricos y kits entre la comunidad universitaria.
+
+Actividad integradora *Kanban + Extreme Programming* · Modelado Ágil de Software IS-505 · 2026-2 · Proyecto 2.
+
+![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
+<!-- Reemplace OWNER/REPO por su usuario y repositorio después de subirlo -->
+
+| | |
+|---|---|
+| **Equipo** | Integrante 1 · Integrante 2 · Integrante 3 · Integrante 4 · Integrante 5 |
+| **Tablero Kanban** | https://github.com/users/OWNER/projects/N (completar) |
+| **Docente** | Ing. Israel Julio Gómez, Mg. |
+
+## Qué hace
+
+- **Catálogo** de recursos con estado (disponible, averiado, en mantenimiento, retirado), categoría y disponibilidad por fechas.
+- **Préstamos:** solicitar → aprobar/rechazar → entregar → devolver. Nunca hay dos préstamos confirmados con fechas superpuestas, ni siquiera con aprobaciones simultáneas.
+- **Lista de espera** en orden de llegada: cuando se liberan fechas, la siguiente solicitud vuelve a pendiente, **sin aprobarse sola**.
+- **Averías y reparaciones:** un recurso averiado no se presta, y la orden de reparación guarda el historial de cada cambio de estado.
+- **Mantenimiento temporal (cambio de requisito CR-01):** se retira un recurso sin perder sus solicitudes.
+- **Panel** de préstamos completados, reparaciones y recursos reutilizados.
+- **Sin pagos reales.** Usa solo datos sintéticos y no necesita servicios externos ni claves.
+
+## Ejecutar localmente
+
+Requisitos: Python 3.11 o superior.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+python -m app                      # http://127.0.0.1:8000
+```
+
+La primera ejecución crea `recircula.db` con datos de demostración. Para reiniciar la demo, borre ese archivo. Variables opcionales: `RECIRCULA_DB` (ruta de la base) y `PORT` (puerto).
+
+En la interfaz, use el selector **“Actuar como”** para cambiar entre identidades ficticias: estudiante, propietaria o coordinación. La documentación interactiva de la API está en http://127.0.0.1:8000/docs.
+
+## Pruebas y calidad
+
+```bash
+ruff check .                                   # análisis estático
+pytest                                         # 98 pruebas
+pytest tests/unit                              # reglas de negocio (rápidas, sin BD ni HTTP)
+pytest tests/integracion                       # flujo principal por HTTP, errores, permisos, accesibilidad
+pytest --cov --cov-report=term-missing         # cobertura de líneas y ramas de app/
+```
+
+La integración continua (`.github/workflows/ci.yml`) ejecuta todo lo anterior en cada push y pull request, con Python 3.11 y 3.12, un umbral de cobertura de 85 % y una prueba de humo del arranque. Qué mide y qué no mide la cobertura: `docs/xp.md` §6.
+
+## Estructura
+
+```
+app/
+  dominio.py       entidades, estados y reglas puras (RN-01..03, CR-01)
+  servicios.py     casos de uso, permisos, lista de espera, transacciones
+  repositorio.py   persistencia SQLite
+  api.py           API REST (FastAPI) y traducción de errores
+  semilla.py       datos sintéticos de demostración
+  static/          interfaz web accesible (HTML + JS + CSS sin dependencias)
+tests/
+  unit/            TDD de reglas de negocio y servicios (incluye concurrencia)
+  integracion/     flujo principal por HTTP, errores/permisos, accesibilidad
+docs/              backlog, modelos, trazabilidad, Kanban, XP, cambio, contrato, IA, demo
+scripts/           crear issues del backlog en GitHub
+```
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/backlog.md](docs/backlog.md) | Problema, 12 historias priorizadas, criterios de aceptación, RNF |
+| [docs/modelos.md](docs/modelos.md) | Modelo de dominio, diagramas de estados y de secuencia, contexto y arquitectura |
+| [docs/trazabilidad.md](docs/trazabilidad.md) | 8 trazas historia → modelo → código → prueba |
+| [docs/kanban.md](docs/kanban.md) | Tablero, políticas, WIP, DoD, métricas y configuración de GitHub Projects |
+| [docs/xp.md](docs/xp.md) | Ciclos TDD, parejas, refactorización, CI, cobertura |
+| [docs/cambio-requisito.md](docs/cambio-requisito.md) | CR-01: análisis de impacto y evidencias |
+| [docs/contrato-entre-equipos.md](docs/contrato-entre-equipos.md) | Dependencia con EventoVivo y contrato |
+| [docs/bitacora-ia.md](docs/bitacora-ia.md) | Uso de IA, verificación y riesgos |
+| [docs/retrospectiva.md](docs/retrospectiva.md) | Revisiones y retrospectivas semanales |
+| [docs/guion-demo.md](docs/guion-demo.md) | Guion de la demo de 5–7 minutos |
+
+## Subir a GitHub
+
+```bash
+git remote add origin https://github.com/<usuario>/recircula-campus.git
+git push -u origin main
+bash scripts/crear_issues_github.sh <usuario>/recircula-campus   # opcional, requiere gh
+```
+
+Después: proteja `main` (exigir PR, check **CI** y una aprobación) y configure el tablero según `docs/kanban.md`.
+
+## Limitaciones conocidas
+
+- La identificación es simulada (cabecera `X-Usuario-Id`); en producción se usaría el inicio de sesión institucional.
+- El panel cuenta eventos del prototipo y **no** mide ahorro económico ni residuos reales.
+- No hay notificaciones (HU-11) ni calificación al devolver (HU-12): quedaron fuera del MVP.

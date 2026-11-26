@@ -1,0 +1,25 @@
+# Bitácora de uso de IA
+
+**Herramienta:** Claude (Anthropic), asistente conversacional con ejecución de código en un entorno aislado.
+**Política del equipo:** toda sugerencia de la IA se contrasta con los criterios de aceptación y la revisa al menos una persona del equipo antes de darla por buena.
+
+> Las columnas **Comprobación del equipo** y **Decisión final** debe completarlas el equipo **después de revisar** cada punto. No se dan por válidas hasta entonces.
+
+| # | Fecha | Objetivo | Fragmento relevante generado | Comprobación realizada por la IA | Errores detectados | Comprobación del equipo | Decisión final |
+|---|---|---|---|---|---|---|---|
+| 1 | 25/11/2026 | Proponer backlog, criterios y RNF | `docs/backlog.md` (12 historias, RNF-01..05) | Se contrastó con las reglas del enunciado del Proyecto 2 | — | | |
+| 2 | 25/11/2026 | Implementar RN-01..03 con TDD | `app/dominio.py`; commits `52f5213`…`fba4e1c` | Rojo y verde ejecutados y guardados en `docs/evidencias/tdd/` | — | | |
+| 3 | 25/11/2026 | Servicio, persistencia y API | `app/servicios.py`, `app/repositorio.py`, `app/api.py` | 98 pruebas, cobertura ≈ 98 %, ruff | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` **falló**: aprobar una solicitud en espera devolvía “conflicto de fechas” en lugar de “transición inválida”. Se corrigió el orden de validación (`exigir_transicion`) | | |
+| 4 | 25/11/2026 | Interfaz web accesible | `app/static/*` | Captura con navegador automatizado; pruebas de accesibilidad estáticas | Faltaba un favicon (error 404 en la consola); se corrigió | | |
+| 5 | 25/11/2026 | Pipeline de CI | `.github/workflows/ci.yml` | Se ejecutaron localmente los mismos pasos | No se pudo correr en GitHub desde el entorno de la IA: **verificar la primera ejecución real en Actions** | | |
+| 6 | 25/11/2026 | Modelos, trazabilidad e informe | `docs/modelos.md`, `docs/trazabilidad.md` | Los nombres de clases y pruebas se comprobaron contra el código | — | | |
+
+## Riesgos identificados al usar IA y cómo se mitigan
+
+| Riesgo | Mitigación |
+|---|---|
+| **Comprensión superficial:** el equipo entrega código que no sabe explicar en la exposición | Cada integrante explica en voz alta una regla (RN-01..03) y su prueba antes de la exposición; rotar quién presenta cada parte |
+| **Pruebas que confirman el código en vez de los criterios** | Las pruebas se escribieron desde los criterios del enunciado y la revisión humana las compara con `docs/backlog.md` |
+| **Evidencias de proceso fabricadas** (parejas, métricas, retrospectiva) | La IA **no** las generó: se dejaron plantillas vacías para llenar con datos reales |
+| **Errores sutiles en concurrencia y fechas** | Prueba específica con dos hilos simultáneos y casos límite de fechas inclusivas |
+| **Dependencia de un servicio externo o pago** | La aplicación no usa IA ni servicios pagos en tiempo de ejecución |
