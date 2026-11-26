@@ -5,7 +5,7 @@ para que puedan probarse de forma aislada (TDD).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 
@@ -32,6 +32,18 @@ class RecursoNoPrestable(ErrorDominio):
 
 class TransicionInvalida(ErrorDominio):
     codigo = "transicion_invalida"
+
+
+class ConflictoDeFechas(ErrorDominio):
+    codigo = "conflicto_fechas"
+
+
+class PermisoDenegado(ErrorDominio):
+    codigo = "permiso_denegado"
+
+
+class NoEncontrado(ErrorDominio):
+    codigo = "no_encontrado"
 
 
 # ---------------------------------------------------------------------------
@@ -74,6 +86,18 @@ _MOTIVO_NO_PRESTABLE = {
 }
 
 
+R = EstadoRecurso
+
+#: acción -> (estados de origen, destino). Cambio de requisito CR-01: mantenimiento.
+TRANSICIONES_RECURSO: dict[str, tuple[frozenset[EstadoRecurso], EstadoRecurso]] = {
+    "marcar_averiado": (frozenset({R.DISPONIBLE, R.EN_MANTENIMIENTO}), R.AVERIADO),
+    "marcar_reparado": (frozenset({R.AVERIADO}), R.DISPONIBLE),
+    "retirar": (frozenset({R.DISPONIBLE, R.AVERIADO, R.EN_MANTENIMIENTO}), R.RETIRADO),
+    "iniciar_mantenimiento": (frozenset({R.DISPONIBLE}), R.EN_MANTENIMIENTO),
+    "finalizar_mantenimiento": (frozenset({R.EN_MANTENIMIENTO}), R.DISPONIBLE),
+}
+
+
 @dataclass
 class Recurso:
     id: int
@@ -82,6 +106,7 @@ class Recurso:
     propietario_id: int
     estado: EstadoRecurso = EstadoRecurso.DISPONIBLE
     descripcion: str = ""
+    motivo_estado: str = ""
 
     def validar_prestable(self) -> None:
         """RN-02: solo un recurso DISPONIBLE puede aprobarse o entregarse."""
@@ -89,9 +114,31 @@ class Recurso:
             motivo = _MOTIVO_NO_PRESTABLE[self.estado]
             raise RecursoNoPrestable(f"'{self.nombre}' no se puede prestar: {motivo}")
 
-    def marcar_averiado(self) -> None:
-        self.estado = EstadoRecurso.AVERIADO
+    def _transicionar(self, accion: str, motivo: str = "") -> None:
+        origenes, destino = TRANSICIONES_RECURSO[accion]
+        if self.estado not in origenes:
+            raise TransicionInvalida(
+                f"No se puede {accion.replace('_', ' ')} un recurso en estado {self.estado.value}"
+            )
+        self.estado = destino
+        self.motivo_estado = motivo
 
+    def marcar_averiado(self, motivo: str = "") -> None:
+        self._transicionar("marcar_averiado", motivo)
+
+    def marcar_reparado(self) -> None:
+        self._transicionar("marcar_reparado")
+
+    def retirar(self, motivo: str = "") -> None:
+        self._transicionar("retirar", motivo)
+
+    def iniciar_mantenimiento(self, motivo: str) -> None:
+        if not motivo.strip():
+            raise ErrorValidacion("Indique el motivo del mantenimiento")
+        self._transicionar("iniciar_mantenimiento", motivo)
+
+    def finalizar_mantenimiento(self) -> None:
+        self._transicionar("finalizar_mantenimiento")
 
 
 # ---------------------------------------------------------------------------
@@ -120,7 +167,13 @@ TRANSICIONES: dict[str, tuple[frozenset[EstadoSolicitud], EstadoSolicitud]] = {
     "entregar": (frozenset({E.APROBADA}), E.ENTREGADA),
     "devolver": (frozenset({E.ENTREGADA}), E.DEVUELTA),
     "cancelar": (frozenset({E.PENDIENTE, E.EN_ESPERA, E.APROBADA}), E.CANCELADA),
+    "rechazar": (frozenset({E.PENDIENTE, E.EN_ESPERA}), E.RECHAZADA),
+    "poner_en_espera": (frozenset({E.PENDIENTE}), E.EN_ESPERA),
+    "promover": (frozenset({E.EN_ESPERA}), E.PENDIENTE),
 }
+
+#: Estados finales: la solicitud ya no cambia.
+ESTADOS_FINALES = frozenset({E.DEVUELTA, E.RECHAZADA, E.CANCELADA})
 
 
 @dataclass
@@ -131,6 +184,8 @@ class Solicitud:
     periodo: Periodo
     estado: EstadoSolicitud = EstadoSolicitud.PENDIENTE
     fecha_devolucion: date | None = None
+    creada_en: str = ""
+    nota: str = ""
 
     @property
     def ocupa_calendario(self) -> bool:
@@ -158,6 +213,16 @@ class Solicitud:
     def cancelar(self) -> None:
         self._transicionar("cancelar")
 
+    def rechazar(self) -> None:
+        self._transicionar("rechazar")
+
+    def poner_en_espera(self) -> None:
+        self._transicionar("poner_en_espera")
+
+    def promover(self) -> None:
+        """Sale de la lista de espera y vuelve a PENDIENTE (nunca se aprueba sola)."""
+        self._transicionar("promover")
+
 
 def hay_conflicto(
     periodo: Periodo, solicitudes: list[Solicitud], excluir_id: int | None = None
@@ -168,3 +233,91 @@ def hay_conflicto(
         for s in solicitudes
         if s.id != excluir_id
     )
+
+
+#: Duración máxima de un préstamo (política del coordinador).
+DIAS_MAXIMOS_PRESTAMO = 30
+
+
+def validar_periodo_solicitado(periodo: Periodo, hoy: date) -> None:
+    if periodo.inicio < hoy:
+        raise ErrorValidacion("La fecha de inicio no puede estar en el pasado")
+    dias = (periodo.fin - periodo.inicio).days + 1
+    if dias > DIAS_MAXIMOS_PRESTAMO:
+        raise ErrorValidacion(f"Un préstamo no puede superar {DIAS_MAXIMOS_PRESTAMO} días")
+
+
+# ---------------------------------------------------------------------------
+# Usuarios y permisos (identidades ficticias; control de acceso simulado)
+# ---------------------------------------------------------------------------
+
+
+class Rol(StrEnum):
+    SOLICITANTE = "SOLICITANTE"
+    PROPIETARIO = "PROPIETARIO"
+    COORDINADOR = "COORDINADOR"
+
+
+@dataclass(frozen=True)
+class Usuario:
+    id: int
+    nombre: str
+    rol: Rol
+
+    @property
+    def es_coordinador(self) -> bool:
+        return self.rol is Rol.COORDINADOR
+
+    def puede_gestionar(self, recurso: Recurso) -> bool:
+        """El propietario del recurso o un coordinador deciden sobre sus préstamos."""
+        return self.es_coordinador or recurso.propietario_id == self.id
+
+
+# ---------------------------------------------------------------------------
+# Orden de reparación (estados trazables)
+# ---------------------------------------------------------------------------
+
+
+class EstadoOrden(StrEnum):
+    ABIERTA = "ABIERTA"
+    EN_REPARACION = "EN_REPARACION"
+    REPARADA = "REPARADA"
+    DESCARTADA = "DESCARTADA"  # no tiene arreglo: el recurso se retira
+
+
+O = EstadoOrden  # noqa: E741
+
+TRANSICIONES_ORDEN: dict[str, tuple[frozenset[EstadoOrden], EstadoOrden]] = {
+    "iniciar": (frozenset({O.ABIERTA}), O.EN_REPARACION),
+    "completar": (frozenset({O.EN_REPARACION}), O.REPARADA),
+    "descartar": (frozenset({O.ABIERTA, O.EN_REPARACION}), O.DESCARTADA),
+}
+
+
+@dataclass(frozen=True)
+class EventoOrden:
+    estado: EstadoOrden
+    usuario_id: int
+    nota: str
+    registrado_en: str
+
+
+@dataclass
+class OrdenReparacion:
+    id: int
+    recurso_id: int
+    descripcion: str
+    reportada_por: int
+    estado: EstadoOrden = EstadoOrden.ABIERTA
+    historial: list[EventoOrden] = field(default_factory=list)
+
+    def transicionar(self, accion: str, usuario_id: int, nota: str, momento: str) -> None:
+        if accion not in TRANSICIONES_ORDEN:
+            raise ErrorValidacion(f"Acción desconocida: {accion}")
+        origenes, destino = TRANSICIONES_ORDEN[accion]
+        if self.estado not in origenes:
+            raise TransicionInvalida(
+                f"No se puede {accion} una orden en estado {self.estado.value}"
+            )
+        self.estado = destino
+        self.historial.append(EventoOrden(destino, usuario_id, nota, momento))
