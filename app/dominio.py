@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from enum import Enum
+from enum import StrEnum
 
 # ---------------------------------------------------------------------------
 # Errores de dominio: cada uno lleva un código estable que la API traduce a HTTP
@@ -28,6 +28,10 @@ class ErrorValidacion(ErrorDominio):
 
 class RecursoNoPrestable(ErrorDominio):
     codigo = "recurso_no_prestable"
+
+
+class TransicionInvalida(ErrorDominio):
+    codigo = "transicion_invalida"
 
 
 # ---------------------------------------------------------------------------
@@ -56,7 +60,7 @@ class Periodo:
 # ---------------------------------------------------------------------------
 
 
-class EstadoRecurso(str, Enum):
+class EstadoRecurso(StrEnum):
     DISPONIBLE = "DISPONIBLE"
     AVERIADO = "AVERIADO"
     EN_MANTENIMIENTO = "EN_MANTENIMIENTO"
@@ -89,18 +93,34 @@ class Recurso:
         self.estado = EstadoRecurso.AVERIADO
 
 
-class TransicionInvalida(ErrorDominio):
-    codigo = "transicion_invalida"
+
+# ---------------------------------------------------------------------------
+# Solicitud de préstamo (máquina de estados)
+# ---------------------------------------------------------------------------
 
 
-class EstadoSolicitud(str, Enum):
-    PENDIENTE = "PENDIENTE"
-    EN_ESPERA = "EN_ESPERA"
-    APROBADA = "APROBADA"
-    ENTREGADA = "ENTREGADA"
-    DEVUELTA = "DEVUELTA"
+class EstadoSolicitud(StrEnum):
+    PENDIENTE = "PENDIENTE"      # creada, espera decisión del propietario/coordinador
+    EN_ESPERA = "EN_ESPERA"      # lista de espera: el recurso está ocupado en esas fechas
+    APROBADA = "APROBADA"        # confirmada: reserva el calendario
+    ENTREGADA = "ENTREGADA"      # el solicitante tiene el recurso
+    DEVUELTA = "DEVUELTA"        # préstamo completado
     RECHAZADA = "RECHAZADA"
     CANCELADA = "CANCELADA"
+
+
+E = EstadoSolicitud
+
+#: Estados que ocupan el calendario del recurso (RN-01 / RN-03).
+ESTADOS_QUE_OCUPAN = frozenset({E.APROBADA, E.ENTREGADA})
+
+#: Tabla de transiciones permitidas: acción -> (estados de origen, estado destino).
+TRANSICIONES: dict[str, tuple[frozenset[EstadoSolicitud], EstadoSolicitud]] = {
+    "aprobar": (frozenset({E.PENDIENTE}), E.APROBADA),
+    "entregar": (frozenset({E.APROBADA}), E.ENTREGADA),
+    "devolver": (frozenset({E.ENTREGADA}), E.DEVUELTA),
+    "cancelar": (frozenset({E.PENDIENTE, E.EN_ESPERA, E.APROBADA}), E.CANCELADA),
+}
 
 
 @dataclass
@@ -112,34 +132,39 @@ class Solicitud:
     estado: EstadoSolicitud = EstadoSolicitud.PENDIENTE
     fecha_devolucion: date | None = None
 
-    def aprobar(self):
-        if self.estado is not EstadoSolicitud.PENDIENTE:
-            raise TransicionInvalida("solo se aprueba lo pendiente")
-        self.estado = EstadoSolicitud.APROBADA
+    @property
+    def ocupa_calendario(self) -> bool:
+        return self.estado in ESTADOS_QUE_OCUPAN
 
-    def entregar(self):
-        if self.estado is not EstadoSolicitud.APROBADA:
-            raise TransicionInvalida("solo se entrega lo aprobado")
-        self.estado = EstadoSolicitud.ENTREGADA
+    def _transicionar(self, accion: str) -> None:
+        origenes, destino = TRANSICIONES[accion]
+        if self.estado not in origenes:
+            raise TransicionInvalida(
+                f"No se puede {accion} una solicitud en estado {self.estado.value}"
+            )
+        self.estado = destino
 
-    def devolver(self, fecha):
-        if self.estado is not EstadoSolicitud.ENTREGADA:
-            raise TransicionInvalida("solo se devuelve lo entregado")
-        self.estado = EstadoSolicitud.DEVUELTA
+    def aprobar(self) -> None:
+        self._transicionar("aprobar")
+
+    def entregar(self) -> None:
+        self._transicionar("entregar")
+
+    def devolver(self, fecha: date) -> None:
+        """RN-03: al devolver deja de ocupar el calendario."""
+        self._transicionar("devolver")
         self.fecha_devolucion = fecha
 
-    def cancelar(self):
-        if self.estado not in (EstadoSolicitud.PENDIENTE, EstadoSolicitud.EN_ESPERA,
-                               EstadoSolicitud.APROBADA):
-            raise TransicionInvalida("no se puede cancelar")
-        self.estado = EstadoSolicitud.CANCELADA
+    def cancelar(self) -> None:
+        self._transicionar("cancelar")
 
 
-def hay_conflicto(periodo, solicitudes, excluir_id=None):
-    for s in solicitudes:
-        if s.id == excluir_id:
-            continue
-        if s.estado in (EstadoSolicitud.APROBADA, EstadoSolicitud.ENTREGADA) and \
-                s.periodo.se_superpone(periodo):
-            return True
-    return False
+def hay_conflicto(
+    periodo: Periodo, solicitudes: list[Solicitud], excluir_id: int | None = None
+) -> bool:
+    """RN-01: ¿alguna solicitud que ocupa el calendario se cruza con `periodo`?"""
+    return any(
+        s.ocupa_calendario and s.periodo.se_superpone(periodo)
+        for s in solicitudes
+        if s.id != excluir_id
+    )
