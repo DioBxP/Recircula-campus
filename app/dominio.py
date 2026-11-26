@@ -44,3 +44,33 @@ class Periodo:
     def se_superpone(self, otro: Periodo) -> bool:
         """RN-01: dos periodos chocan si comparten al menos un día."""
         return self.inicio <= otro.fin and otro.inicio <= self.fin
+
+
+from enum import Enum  # noqa: E402
+
+
+class RecursoNoPrestable(ErrorDominio):
+    codigo = "recurso_no_prestable"
+
+
+class EstadoRecurso(str, Enum):
+    DISPONIBLE = "DISPONIBLE"
+    AVERIADO = "AVERIADO"
+    EN_MANTENIMIENTO = "EN_MANTENIMIENTO"
+    RETIRADO = "RETIRADO"
+
+
+@dataclass
+class Recurso:
+    id: int
+    nombre: str
+    categoria: str
+    propietario_id: int
+    estado: EstadoRecurso = EstadoRecurso.DISPONIBLE
+
+    def validar_prestable(self) -> None:
+        if self.estado is not EstadoRecurso.DISPONIBLE:
+            raise RecursoNoPrestable(f"El recurso está {self.estado.value}")
+
+    def marcar_averiado(self) -> None:
+        self.estado = EstadoRecurso.AVERIADO
