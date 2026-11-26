@@ -95,13 +95,15 @@ stateDiagram-v2
     EN_ESPERA --> RECHAZADA : rechazar
     PENDIENTE --> CANCELADA : cancelar
     EN_ESPERA --> CANCELADA : cancelar
-    APROBADA --> CANCELADA : cancelar / promueve lista de espera
+    APROBADA --> CANCELADA : cancelar
     APROBADA --> ENTREGADA : entregar [recurso DISPONIBLE]
-    ENTREGADA --> DEVUELTA : devolver / libera fechas y promueve lista de espera
+    ENTREGADA --> DEVUELTA : devolver (libera fechas)
     DEVUELTA --> [*]
     RECHAZADA --> [*]
     CANCELADA --> [*]
 ```
+
+Al cancelar una solicitud APROBADA o al devolver una ENTREGADA se liberan sus fechas y la lista de espera avanza: las solicitudes en espera que ya caben vuelven a PENDIENTE, en orden de llegada.
 
 ### 2.2 Estados del recurso (incluye CR-01)
 
