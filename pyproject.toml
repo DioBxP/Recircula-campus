@@ -1,0 +1,28 @@
+[project]
+name = "recircula-campus"
+version = "1.0.0"
+description = "ReCircula Campus: préstamo y reparación de tecnología estudiantil (MVP académico IS-505)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "integracion: pruebas que ejercitan la API HTTP completa",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["app/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
