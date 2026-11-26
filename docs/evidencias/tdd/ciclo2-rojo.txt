@@ -1,0 +1,18 @@
+$ pytest tests/unit/test_reglas_dominio.py   # 2026-11-26T01:13:43Z
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/unit/test_reglas_dominio.py ______________
+ImportError while importing test module '/home/claude/recircula-campus/tests/unit/test_reglas_dominio.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_reglas_dominio.py:46: in <module>
+    from app.dominio import EstadoRecurso, Recurso, RecursoNoPrestable  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ImportError: cannot import name 'EstadoRecurso' from 'app.dominio' (/home/claude/recircula-campus/app/dominio.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_reglas_dominio.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.07s

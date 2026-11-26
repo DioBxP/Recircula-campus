@@ -39,3 +39,33 @@ def test_periodo_con_fin_anterior_al_inicio_es_invalido():
 
     with pytest.raises(ErrorValidacion):
         Periodo(d(15), d(10))
+
+
+# --- RN-02: un recurso averiado (o fuera de circulación) no se presta ---
+
+from app.dominio import EstadoRecurso, Recurso, RecursoNoPrestable  # noqa: E402
+
+
+def recurso(estado):
+    return Recurso(id=1, nombre="Calculadora Casio fx-991", categoria="calculadora",
+                   propietario_id=2, estado=estado)
+
+
+def test_recurso_disponible_puede_prestarse():
+    recurso(EstadoRecurso.DISPONIBLE).validar_prestable()  # no lanza
+
+
+@pytest.mark.parametrize(
+    "estado", [EstadoRecurso.AVERIADO, EstadoRecurso.EN_MANTENIMIENTO, EstadoRecurso.RETIRADO]
+)
+def test_recurso_no_disponible_no_puede_prestarse(estado):
+    with pytest.raises(RecursoNoPrestable):
+        recurso(estado).validar_prestable()
+
+
+def test_reportar_averia_cambia_estado_a_averiado():
+    r = recurso(EstadoRecurso.DISPONIBLE)
+    r.marcar_averiado()
+    assert r.estado is EstadoRecurso.AVERIADO
+    with pytest.raises(RecursoNoPrestable):
+        r.validar_prestable()
