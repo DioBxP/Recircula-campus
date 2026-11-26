@@ -1,0 +1,56 @@
+# Integración continua de ReCircula Campus.
+# Se ejecuta en cada push y en cada pull request: un cambio solo se integra a main
+# si el análisis estático, todas las pruebas y el umbral de cobertura pasan.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  calidad-y-pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Análisis estático (ruff)
+        run: ruff check .
+
+      - name: Pruebas unitarias (reglas de negocio)
+        run: pytest tests/unit
+
+      - name: Pruebas de integración (flujo principal, errores, accesibilidad)
+        run: pytest tests/integracion -m integracion
+
+      - name: Cobertura (umbral mínimo 85 %)
+        run: pytest --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=85
+
+      - name: Publicar reporte de cobertura
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage.xml
+
+      - name: Prueba de humo (la app arranca y responde)
+        run: |
+          RECIRCULA_DB=/tmp/humo.db PORT=8099 python -m app &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8099/api/salud && exit 0; sleep 1; done
+          echo "La aplicación no respondió" && exit 1
