@@ -1,0 +1,17 @@
+$ pytest tests/unit/test_reglas_dominio.py   # 2026-11-26T01:13:19Z
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/unit/test_reglas_dominio.py ______________
+ImportError while importing test module '/home/claude/recircula-campus/tests/unit/test_reglas_dominio.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_reglas_dominio.py:6: in <module>
+    from app.dominio import Periodo
+E   ModuleNotFoundError: No module named 'app.dominio'
+=========================== short test summary info ============================
+ERROR tests/unit/test_reglas_dominio.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.08s
