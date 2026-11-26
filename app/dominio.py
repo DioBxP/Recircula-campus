@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from enum import Enum
 
 # ---------------------------------------------------------------------------
 # Errores de dominio: cada uno lleva un código estable que la API traduce a HTTP
@@ -23,6 +24,10 @@ class ErrorDominio(Exception):
 
 class ErrorValidacion(ErrorDominio):
     codigo = "validacion"
+
+
+class RecursoNoPrestable(ErrorDominio):
+    codigo = "recurso_no_prestable"
 
 
 # ---------------------------------------------------------------------------
@@ -46,11 +51,9 @@ class Periodo:
         return self.inicio <= otro.fin and otro.inicio <= self.fin
 
 
-from enum import Enum  # noqa: E402
-
-
-class RecursoNoPrestable(ErrorDominio):
-    codigo = "recurso_no_prestable"
+# ---------------------------------------------------------------------------
+# Recurso
+# ---------------------------------------------------------------------------
 
 
 class EstadoRecurso(str, Enum):
@@ -60,6 +63,13 @@ class EstadoRecurso(str, Enum):
     RETIRADO = "RETIRADO"
 
 
+_MOTIVO_NO_PRESTABLE = {
+    EstadoRecurso.AVERIADO: "tiene una avería reportada",
+    EstadoRecurso.EN_MANTENIMIENTO: "está retirado temporalmente por mantenimiento",
+    EstadoRecurso.RETIRADO: "fue retirado definitivamente de circulación",
+}
+
+
 @dataclass
 class Recurso:
     id: int
@@ -67,10 +77,13 @@ class Recurso:
     categoria: str
     propietario_id: int
     estado: EstadoRecurso = EstadoRecurso.DISPONIBLE
+    descripcion: str = ""
 
     def validar_prestable(self) -> None:
+        """RN-02: solo un recurso DISPONIBLE puede aprobarse o entregarse."""
         if self.estado is not EstadoRecurso.DISPONIBLE:
-            raise RecursoNoPrestable(f"El recurso está {self.estado.value}")
+            motivo = _MOTIVO_NO_PRESTABLE[self.estado]
+            raise RecursoNoPrestable(f"'{self.nombre}' no se puede prestar: {motivo}")
 
     def marcar_averiado(self) -> None:
         self.estado = EstadoRecurso.AVERIADO
