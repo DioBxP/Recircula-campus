@@ -1,0 +1,11 @@
+$ pytest tests/unit/test_estados_solicitud.py -v   # 2026-11-26T01:14:36Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/claude/recircula-campus
+configfile: pyproject.toml
+plugins: platformdirs-4.13.5, anyio-4.15.1, cov-7.1.0
+collected 17 items
+
+tests/unit/test_estados_solicitud.py .................                   [100%]
+
+============================== 17 passed in 0.02s ==============================

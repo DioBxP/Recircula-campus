@@ -87,3 +87,59 @@ class Recurso:
 
     def marcar_averiado(self) -> None:
         self.estado = EstadoRecurso.AVERIADO
+
+
+class TransicionInvalida(ErrorDominio):
+    codigo = "transicion_invalida"
+
+
+class EstadoSolicitud(str, Enum):
+    PENDIENTE = "PENDIENTE"
+    EN_ESPERA = "EN_ESPERA"
+    APROBADA = "APROBADA"
+    ENTREGADA = "ENTREGADA"
+    DEVUELTA = "DEVUELTA"
+    RECHAZADA = "RECHAZADA"
+    CANCELADA = "CANCELADA"
+
+
+@dataclass
+class Solicitud:
+    id: int
+    recurso_id: int
+    solicitante_id: int
+    periodo: Periodo
+    estado: EstadoSolicitud = EstadoSolicitud.PENDIENTE
+    fecha_devolucion: date | None = None
+
+    def aprobar(self):
+        if self.estado is not EstadoSolicitud.PENDIENTE:
+            raise TransicionInvalida("solo se aprueba lo pendiente")
+        self.estado = EstadoSolicitud.APROBADA
+
+    def entregar(self):
+        if self.estado is not EstadoSolicitud.APROBADA:
+            raise TransicionInvalida("solo se entrega lo aprobado")
+        self.estado = EstadoSolicitud.ENTREGADA
+
+    def devolver(self, fecha):
+        if self.estado is not EstadoSolicitud.ENTREGADA:
+            raise TransicionInvalida("solo se devuelve lo entregado")
+        self.estado = EstadoSolicitud.DEVUELTA
+        self.fecha_devolucion = fecha
+
+    def cancelar(self):
+        if self.estado not in (EstadoSolicitud.PENDIENTE, EstadoSolicitud.EN_ESPERA,
+                               EstadoSolicitud.APROBADA):
+            raise TransicionInvalida("no se puede cancelar")
+        self.estado = EstadoSolicitud.CANCELADA
+
+
+def hay_conflicto(periodo, solicitudes, excluir_id=None):
+    for s in solicitudes:
+        if s.id == excluir_id:
+            continue
+        if s.estado in (EstadoSolicitud.APROBADA, EstadoSolicitud.ENTREGADA) and \
+                s.periodo.se_superpone(periodo):
+            return True
+    return False
