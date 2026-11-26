@@ -1,0 +1,253 @@
+"""API HTTP (FastAPI) e interfaz web de ReCircula Campus.
+
+Identificación simulada: el cliente envía la cabecera `X-Usuario-Id` con un usuario
+ficticio. No hay contraseñas ni datos reales (prototipo académico).
+"""
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from datetime import date, datetime
+from pathlib import Path
+
+from fastapi import FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from app.dominio import (
+    ConflictoDeFechas,
+    ErrorDominio,
+    ErrorValidacion,
+    NoEncontrado,
+    OrdenReparacion,
+    Periodo,
+    PermisoDenegado,
+    Recurso,
+    RecursoNoPrestable,
+    Solicitud,
+    TransicionInvalida,
+)
+from app.repositorio import Repositorio
+from app.servicios import ServicioReCircula
+
+log = logging.getLogger("recircula")
+ESTATICOS = Path(__file__).parent / "static"
+
+#: Traducción estable de errores de dominio a códigos HTTP (RNF-03).
+ESTADO_HTTP: dict[type[ErrorDominio], int] = {
+    ErrorValidacion: 400,
+    PermisoDenegado: 403,
+    NoEncontrado: 404,
+    ConflictoDeFechas: 409,
+    TransicionInvalida: 409,
+    RecursoNoPrestable: 409,
+}
+
+
+# --- Esquemas de entrada --------------------------------------------------------
+
+class RecursoIn(BaseModel):
+    nombre: str
+    categoria: str
+    descripcion: str = ""
+
+
+class SolicitudIn(BaseModel):
+    recurso_id: int
+    fecha_inicio: date
+    fecha_fin: date
+
+
+class TextoIn(BaseModel):
+    texto: str = ""
+
+
+class AccionOrdenIn(BaseModel):
+    accion: str = Field(description="iniciar | completar | descartar")
+    nota: str = ""
+
+
+# --- Serialización -----------------------------------------------------------------
+
+def _rango(p: Periodo) -> dict:
+    return {"inicio": p.inicio.isoformat(), "fin": p.fin.isoformat()}
+
+
+def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = datetime.now,
+               sembrar: bool = False) -> FastAPI:
+    repo = Repositorio(ruta_db)
+    srv = ServicioReCircula(repo, reloj)
+    if sembrar and not repo.listar_usuarios():
+        from app.semilla import sembrar_datos
+
+        sembrar_datos(srv)
+
+    app = FastAPI(title="ReCircula Campus", version="1.0.0",
+                  description="Préstamo y reparación de tecnología estudiantil (MVP académico)")
+    app.state.servicio = srv
+
+    # --- manejo de errores (RNF-03) ---------------------------------------------
+    @app.exception_handler(ErrorDominio)
+    async def _error_dominio(_: Request, e: ErrorDominio):
+        return JSONResponse(status_code=ESTADO_HTTP.get(type(e), 400),
+                            content={"error": e.codigo, "detalle": e.detalle})
+
+    @app.exception_handler(RequestValidationError)
+    async def _error_validacion(_: Request, e: RequestValidationError):
+        campos = sorted({".".join(str(x) for x in err["loc"][1:]) for err in e.errors()})
+        return JSONResponse(status_code=400, content={
+            "error": "validacion",
+            "detalle": f"Datos inválidos o incompletos en: {', '.join(campos) or 'la petición'}",
+        })
+
+    @app.exception_handler(Exception)
+    async def _error_inesperado(_: Request, e: Exception):
+        log.exception("Error no controlado")  # el detalle queda en el log, no en la respuesta
+        return JSONResponse(status_code=500, content={
+            "error": "interno", "detalle": "Ocurrió un error inesperado. Intente nuevamente."})
+
+    # --- helpers ------------------------------------------------------------------
+    nombres: dict[int, str] = {}
+
+    def nombre(usuario_id: int) -> str:
+        if usuario_id not in nombres:
+            u = repo.obtener_usuario(usuario_id)
+            nombres[usuario_id] = u.nombre if u else f"#{usuario_id}"
+        return nombres[usuario_id]
+
+    def recurso_json(r: Recurso, periodo: Periodo | None = None) -> dict:
+        todas = repo.solicitudes_de_recurso(r.id)
+        datos = {
+            "id": r.id, "nombre": r.nombre, "categoria": r.categoria,
+            "descripcion": r.descripcion, "estado": r.estado.value,
+            "motivo_estado": r.motivo_estado,
+            "propietario": {"id": r.propietario_id, "nombre": nombre(r.propietario_id)},
+            "ocupado_en": [_rango(s.periodo) for s in todas if s.ocupa_calendario],
+            "en_lista_de_espera": sum(1 for s in todas if s.estado.value == "EN_ESPERA"),
+        }
+        if periodo:
+            datos["disponible_en_periodo"] = srv.disponible_en(r, periodo)
+        return datos
+
+    def solicitud_json(s: Solicitud) -> dict:
+        r = repo.obtener_recurso(s.recurso_id)
+        return {
+            "id": s.id, "estado": s.estado.value, "nota": s.nota,
+            "recurso": {"id": s.recurso_id, "nombre": r.nombre if r else "?",
+                        "propietario_id": r.propietario_id if r else None},
+            "solicitante": {"id": s.solicitante_id, "nombre": nombre(s.solicitante_id)},
+            "periodo": _rango(s.periodo),
+            "fecha_devolucion": s.fecha_devolucion.isoformat() if s.fecha_devolucion else None,
+            "creada_en": s.creada_en,
+        }
+
+    def orden_json(o: OrdenReparacion) -> dict:
+        r = repo.obtener_recurso(o.recurso_id)
+        return {
+            "id": o.id, "estado": o.estado.value, "descripcion": o.descripcion,
+            "recurso": {"id": o.recurso_id, "nombre": r.nombre if r else "?"},
+            "reportada_por": {"id": o.reportada_por, "nombre": nombre(o.reportada_por)},
+            "historial": [{"estado": e.estado.value, "usuario": nombre(e.usuario_id),
+                           "nota": e.nota, "registrado_en": e.registrado_en}
+                          for e in o.historial],
+        }
+
+    Usuario = Header(default=None, alias="X-Usuario-Id")
+
+    # --- rutas --------------------------------------------------------------------
+    @app.get("/api/salud")
+    def salud():
+        return {"estado": "ok", "hoy": srv.hoy().isoformat()}
+
+    @app.get("/api/usuarios")
+    def usuarios():
+        return [{"id": u.id, "nombre": u.nombre, "rol": u.rol.value}
+                for u in repo.listar_usuarios()]
+
+    @app.get("/api/recursos")
+    def listar_recursos(categoria: str | None = None, desde: date | None = None,
+                        hasta: date | None = None):
+        periodo = Periodo(desde, hasta) if desde and hasta else None
+        return [recurso_json(r, periodo) for r in repo.listar_recursos(categoria)]
+
+    @app.post("/api/recursos", status_code=201)
+    def publicar(datos: RecursoIn, usuario_id: int | None = Usuario):
+        r = srv.publicar_recurso(usuario_id, datos.nombre, datos.categoria, datos.descripcion)
+        return recurso_json(r)
+
+    @app.get("/api/recursos/{recurso_id}")
+    def detalle_recurso(recurso_id: int):
+        return recurso_json(srv.recurso(recurso_id))
+
+    @app.post("/api/recursos/{recurso_id}/averias", status_code=201)
+    def reportar_averia(recurso_id: int, datos: TextoIn, usuario_id: int | None = Usuario):
+        return orden_json(srv.reportar_averia(usuario_id, recurso_id, datos.texto))
+
+    @app.post("/api/recursos/{recurso_id}/mantenimiento")
+    def iniciar_mantenimiento(recurso_id: int, datos: TextoIn,
+                              usuario_id: int | None = Usuario):
+        return recurso_json(srv.iniciar_mantenimiento(usuario_id, recurso_id, datos.texto))
+
+    @app.post("/api/recursos/{recurso_id}/reactivar")
+    def finalizar_mantenimiento(recurso_id: int, usuario_id: int | None = Usuario):
+        return recurso_json(srv.finalizar_mantenimiento(usuario_id, recurso_id))
+
+    @app.get("/api/solicitudes")
+    def listar_solicitudes(recurso_id: int | None = None, estado: str | None = None,
+                           solicitante_id: int | None = None):
+        return [solicitud_json(s) for s in
+                repo.listar_solicitudes(recurso_id, estado, solicitante_id)]
+
+    @app.post("/api/solicitudes", status_code=201)
+    def solicitar(datos: SolicitudIn, usuario_id: int | None = Usuario):
+        s = srv.solicitar(usuario_id, datos.recurso_id, datos.fecha_inicio, datos.fecha_fin)
+        return solicitud_json(s)
+
+    @app.post("/api/solicitudes/{solicitud_id}/aprobar")
+    def aprobar(solicitud_id: int, usuario_id: int | None = Usuario):
+        return solicitud_json(srv.aprobar(usuario_id, solicitud_id))
+
+    @app.post("/api/solicitudes/{solicitud_id}/rechazar")
+    def rechazar(solicitud_id: int, datos: TextoIn | None = None,
+                 usuario_id: int | None = Usuario):
+        motivo = datos.texto if datos else ""
+        return solicitud_json(srv.rechazar(usuario_id, solicitud_id, motivo))
+
+    @app.post("/api/solicitudes/{solicitud_id}/entregar")
+    def entregar(solicitud_id: int, usuario_id: int | None = Usuario):
+        return solicitud_json(srv.entregar(usuario_id, solicitud_id))
+
+    @app.post("/api/solicitudes/{solicitud_id}/devolver")
+    def devolver(solicitud_id: int, usuario_id: int | None = Usuario):
+        r = srv.devolver(usuario_id, solicitud_id)
+        return {"solicitud": solicitud_json(r.solicitud),
+                "promovidas": [solicitud_json(s) for s in r.promovidas]}
+
+    @app.post("/api/solicitudes/{solicitud_id}/cancelar")
+    def cancelar(solicitud_id: int, usuario_id: int | None = Usuario):
+        r = srv.cancelar(usuario_id, solicitud_id)
+        return {"solicitud": solicitud_json(r.solicitud),
+                "promovidas": [solicitud_json(s) for s in r.promovidas]}
+
+    @app.get("/api/ordenes")
+    def listar_ordenes(estado: str | None = None):
+        return [orden_json(o) for o in repo.listar_ordenes(estado)]
+
+    @app.post("/api/ordenes/{orden_id}/acciones")
+    def avanzar_orden(orden_id: int, datos: AccionOrdenIn, usuario_id: int | None = Usuario):
+        return orden_json(srv.avanzar_orden(usuario_id, orden_id, datos.accion, datos.nota))
+
+    @app.get("/api/panel")
+    def panel():
+        return srv.panel()
+
+    # --- interfaz web ---------------------------------------------------------------
+    app.mount("/static", StaticFiles(directory=ESTATICOS), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def inicio():
+        return FileResponse(ESTATICOS / "index.html")
+
+    return app

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReCircula Campus · Préstamo y reparación de tecnología</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">♻</span>
+      <div>
+        <p class="titulo">ReCircula Campus</p>
+        <p class="subtitulo">Presta, reutiliza y repara antes de comprar</p>
+      </div>
+    </div>
+    <div class="identidad">
+      <label for="usuario-actual">Actuar como</label>
+      <select id="usuario-actual" aria-describedby="nota-identidad"></select>
+      <p id="nota-identidad" class="nota">Identidades ficticias del prototipo</p>
+    </div>
+  </header>
+
+  <nav aria-label="Secciones" class="navegacion">
+    <a href="#catalogo">Catálogo</a>
+    <a href="#solicitudes">Solicitudes</a>
+    <a href="#reparaciones">Reparaciones</a>
+    <a href="#panel">Panel</a>
+  </nav>
+
+  <div id="estado" class="estado" role="status" aria-live="polite" tabindex="-1"></div>
+
+  <main id="contenido">
+    <section id="catalogo" aria-labelledby="titulo-catalogo">
+      <h1 id="titulo-catalogo">Catálogo de recursos</h1>
+      <form id="filtros" class="filtros">
+        <div class="campo">
+          <label for="filtro-categoria">Categoría</label>
+          <select id="filtro-categoria">
+            <option value="">Todas</option>
+            <option value="calculadora">Calculadoras</option>
+            <option value="kit">Kits</option>
+            <option value="periferico">Periféricos</option>
+            <option value="herramienta">Herramientas</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-desde">Disponible desde</label>
+          <input type="date" id="filtro-desde">
+        </div>
+        <div class="campo">
+          <label for="filtro-hasta">hasta</label>
+          <input type="date" id="filtro-hasta">
+        </div>
+        <button type="submit">Filtrar</button>
+      </form>
+      <div id="lista-recursos" class="tarjetas"></div>
+
+      <details id="publicar" class="publicar" hidden>
+        <summary>Publicar un recurso</summary>
+        <form id="form-publicar" class="formulario">
+          <div class="campo">
+            <label for="pub-nombre">Nombre</label>
+            <input id="pub-nombre" required maxlength="80">
+          </div>
+          <div class="campo">
+            <label for="pub-categoria">Categoría</label>
+            <select id="pub-categoria" required>
+              <option value="calculadora">Calculadora</option>
+              <option value="kit">Kit</option>
+              <option value="periferico">Periférico</option>
+              <option value="herramienta">Herramienta</option>
+            </select>
+          </div>
+          <div class="campo ancho">
+            <label for="pub-descripcion">Descripción (opcional)</label>
+            <textarea id="pub-descripcion" maxlength="300" rows="2"></textarea>
+          </div>
+          <button type="submit">Publicar</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="solicitudes" aria-labelledby="titulo-solicitudes">
+      <h2 id="titulo-solicitudes">Solicitudes de préstamo</h2>
+      <div class="campo en-linea">
+        <label for="filtro-solicitudes">Mostrar</label>
+        <select id="filtro-solicitudes">
+          <option value="relevantes">Mías y las que me toca gestionar</option>
+          <option value="todas">Todas</option>
+        </select>
+      </div>
+      <div class="tabla-envoltura">
+        <table>
+          <caption class="solo-lector">Solicitudes con su estado y acciones disponibles</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th><th scope="col">Recurso</th><th scope="col">Solicitante</th>
+              <th scope="col">Fechas</th><th scope="col">Estado</th><th scope="col">Nota</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-solicitudes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reparaciones" aria-labelledby="titulo-reparaciones">
+      <h2 id="titulo-reparaciones">Órdenes de reparación</h2>
+      <div id="lista-ordenes" class="ordenes"></div>
+    </section>
+
+    <section id="panel" aria-labelledby="titulo-panel">
+      <h2 id="titulo-panel">Panel de circulación</h2>
+      <div id="indicadores" class="indicadores"></div>
+      <p id="nota-panel" class="nota"></p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    Prototipo académico IS-505 · Datos sintéticos · Sin pagos reales
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

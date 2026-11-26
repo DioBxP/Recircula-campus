@@ -34,5 +34,7 @@ class Mundo:
 
 
 @pytest.fixture
-def m() -> Mundo:
-    return Mundo()
+def m():
+    mundo = Mundo()
+    yield mundo
+    mundo.repo.cerrar()

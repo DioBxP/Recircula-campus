@@ -78,6 +78,9 @@ class Repositorio:
         self._candado = threading.RLock()
         self._profundidad = 0
 
+    def cerrar(self) -> None:
+        self._con.close()
+
     @contextmanager
     def transaccion(self) -> Iterator[None]:
         """Transacción atómica y serializada; admite anidamiento."""
