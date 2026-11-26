@@ -1,0 +1,17 @@
+$ pytest tests/unit/test_estados_solicitud.py   # 2026-11-26T01:14:26Z
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_estados_solicitud.py _____________
+ImportError while importing test module '/home/claude/recircula-campus/tests/unit/test_estados_solicitud.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_estados_solicitud.py:6: in <module>
+    from app.dominio import (
+E   ImportError: cannot import name 'EstadoSolicitud' from 'app.dominio' (/home/claude/recircula-campus/app/dominio.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_estados_solicitud.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.07s
