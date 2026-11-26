@@ -191,13 +191,18 @@ class Solicitud:
     def ocupa_calendario(self) -> bool:
         return self.estado in ESTADOS_QUE_OCUPAN
 
-    def _transicionar(self, accion: str) -> None:
+    def exigir_transicion(self, accion: str) -> EstadoSolicitud:
+        """Valida que `accion` sea posible desde el estado actual y devuelve el destino."""
         origenes, destino = TRANSICIONES[accion]
         if self.estado not in origenes:
             raise TransicionInvalida(
-                f"No se puede {accion} una solicitud en estado {self.estado.value}"
+                f"No se puede {accion.replace('_', ' ')} una solicitud en estado "
+                f"{self.estado.value}"
             )
-        self.estado = destino
+        return destino
+
+    def _transicionar(self, accion: str) -> None:
+        self.estado = self.exigir_transicion(accion)
 
     def aprobar(self) -> None:
         self._transicionar("aprobar")
