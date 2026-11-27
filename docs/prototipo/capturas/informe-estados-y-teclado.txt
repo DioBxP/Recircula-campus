@@ -1,17 +1,18 @@
 Recorrido con Tab desde el inicio de la página:
    1. <a> 'Saltar al contenido' · foco: solid 3px
-   2. <select> 'Actuar como' · foco: solid 3px
-   3. <a> 'Catálogo' · foco: solid 3px
-   4. <a> 'Solicitudes' · foco: solid 3px
-   5. <a> 'Reparaciones' · foco: solid 3px
-   6. <a> 'Panel' · foco: solid 3px
-   7. <select> 'Categoría' · foco: solid 3px
-   8. <input> 'Disponible desde' · foco: solid 3px
-   9. <input> 'Disponible desde' · foco: solid 3px
-  10. <input> 'Disponible desde' · foco: solid 3px
-  11. <input> 'Disponible desde' · foco: none 3px
-  12. <input> 'hasta' · foco: solid 3px
-Confirmación: Solicitud #7 enviada. Queda pendiente de aprobación.
-Error (role=alert): La fecha de fin no puede ser anterior a la de inicio
-Alternativo: 7	Calculadora Casio fx-991	Carla Mena (estudiante)	2026-11-29 → 2026-11-30	EN ESPERA	 | Puesto 2 de 2 en la lista de espera. | Esas fechas ya están confirmadas para otra persona hasta el 01/12/2026. | Si esas fechas se liberan, tu solicitud vuelve a Pendiente y la propietaria decide; no se aprueba sola. Si la necesitas antes, busca otro recurso de la misma categoría en el catálogo. | 	 | Cancelar
+   2. <select> 'Estás usando la app como' · foco: solid 3px
+   3. <a> 'Inicio' · foco: solid 3px
+   4. <a> 'Catálogo' · foco: solid 3px
+   5. <a> 'Solicitudes' · foco: solid 3px
+   6. <a> 'Reparaciones' · foco: solid 3px
+   7. <a> 'Panel' · foco: solid 3px
+   8. <button> 'Ver' · foco: solid 3px
+   9. <body> 'Saltar al contenido\nReCircula Campus\n\nPr' · foco: none 3px
+  10. <a> 'Saltar al contenido' · foco: solid 3px
+  11. <select> 'Estás usando la app como' · foco: solid 3px
+  12. <a> 'Inicio' · foco: solid 3px
+Resumen previo: 2 días, del 29/11/2026 al 30/11/2026. No se cruzan con ninguna reserva confirmada.
+Confirmación: Solicitud #7 enviada. Ahora decide Ana Torres.
+Error (role=alert): La fecha final debe ser igual o posterior a la inicial.
+Alternativo: Calculadora Casio fx-991 | Solicitud #7 | En lista de espera |  | Pide: tú | Fechas: 29/11/2026 – 30/11/2026 (2 días) | Presta: Ana Torres |  | Solicitada | (hecho) | Esperando fechas libres | (pendiente) | Aprobada | Entregada | Devuelta | Puesto 2 de 2 en la lista de espera. Esas fechas ya están reservadas para otra persona hasta el 01/12/2026. | Si esas fechas se liberan, tu solicitud vuelve a «Pendiente» y la propietaria decide; no se aprueba sola. Si la necesitas antes, busca otro recurso de la misma categoría en el catálogo. | Cancelar solicitud
 Carga: aria-busy=true; texto visible: Cargando…

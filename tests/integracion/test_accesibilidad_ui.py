@@ -114,6 +114,10 @@ PARES_DE_TEXTO = [
     ("texto", "fondo"), ("texto", "superficie"), ("texto-suave", "fondo"),
     ("texto-suave", "superficie"), ("error-texto", "error-fondo"), ("ok-texto", "ok-fondo"),
     ("primario", "superficie"),          # botones secundarios y enlaces
+    ("primario", "primario-suave"),      # insignia de rol y «Es tu recurso»
+    ("texto-suave", "superficie-2"),     # datos de disponibilidad
+    ("aviso-texto", "aviso-fondo"), ("info-texto", "info-fondo"),    # insignias de estado
+    ("activo-texto", "activo-fondo"), ("neutro-texto", "neutro-fondo"),
 ]
 
 
@@ -129,3 +133,23 @@ def test_contraste_de_texto_cumple_wcag_aa():
 def test_estado_de_carga_se_anuncia():
     js = (ESTATICOS / "app.js").read_text(encoding="utf-8")
     assert 'setAttribute("aria-busy", "true")' in js and "Cargando" in js
+
+
+def test_dialogos_tienen_titulo_accesible():
+    """Los formularios emergentes usan <dialog> nativo (foco atrapado, Esc) con título asociado."""
+    html = (ESTATICOS / "index.html").read_text(encoding="utf-8")
+    import re
+
+    dialogos = re.findall(r"<dialog[^>]*>", html)
+    assert dialogos and all("aria-labelledby=" in d for d in dialogos)
+
+
+def test_no_se_usan_ventanas_prompt_ni_alert():
+    """Los textos se piden en diálogos con etiqueta, no con prompt()/alert() del navegador."""
+    js = (ESTATICOS / "app.js").read_text(encoding="utf-8")
+    assert "prompt(" not in js and "alert(" not in js and "confirm(" not in js
+
+
+def test_pestana_activa_se_marca_para_lectores():
+    js = (ESTATICOS / "app.js").read_text(encoding="utf-8")
+    assert 'setAttribute("aria-current", "page")' in js

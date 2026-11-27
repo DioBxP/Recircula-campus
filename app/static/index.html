@@ -11,119 +11,239 @@
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
   <header class="cabecera">
-    <div class="marca">
-      <span class="logo" aria-hidden="true">♻</span>
-      <div>
-        <p class="titulo">ReCircula Campus</p>
-        <p class="subtitulo">Presta, reutiliza y repara antes de comprar</p>
+    <div class="cabecera-interior">
+      <div class="marca">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <circle cx="20" cy="20" r="19" fill="#2f8f63"/>
+          <path d="M12 21a8 8 0 0 1 13.6-5.7l1.9-1.9v6.1h-6.1l2.3-2.3A5 5 0 0 0 15 21z" fill="#fff"/>
+          <path d="M28 19a8 8 0 0 1-13.6 5.7l-1.9 1.9v-6.1h6.1l-2.3 2.3A5 5 0 0 0 25 19z" fill="#d7f0e2"/>
+        </svg>
+        <div>
+          <h1 class="titulo">ReCircula Campus</h1>
+          <p class="subtitulo">Presta, reutiliza y repara antes de comprar</p>
+        </div>
+      </div>
+
+      <div class="identidad">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <div class="identidad-campos">
+          <label for="usuario-actual">Estás usando la app como</label>
+          <select id="usuario-actual" aria-describedby="nota-identidad"></select>
+          <p id="nota-identidad" class="nota-identidad">Personas ficticias: cambia para probar cada rol</p>
+        </div>
       </div>
     </div>
-    <div class="identidad">
-      <label for="usuario-actual">Actuar como</label>
-      <select id="usuario-actual" aria-describedby="nota-identidad"></select>
-      <p id="nota-identidad" class="nota">Identidades ficticias del prototipo</p>
-    </div>
+
+    <nav class="pestanas" aria-label="Secciones">
+      <a href="#inicio" data-vista="inicio">Inicio</a>
+      <a href="#catalogo" data-vista="catalogo">Catálogo</a>
+      <a href="#solicitudes" data-vista="solicitudes">Solicitudes <span class="contador" id="contador-solicitudes" hidden></span></a>
+      <a href="#reparaciones" data-vista="reparaciones">Reparaciones <span class="contador" id="contador-reparaciones" hidden></span></a>
+      <a href="#panel" data-vista="panel">Panel</a>
+    </nav>
   </header>
 
-  <nav aria-label="Secciones" class="navegacion">
-    <a href="#catalogo">Catálogo</a>
-    <a href="#solicitudes">Solicitudes</a>
-    <a href="#reparaciones">Reparaciones</a>
-    <a href="#panel">Panel</a>
-  </nav>
-
-  <div id="estado" class="estado" role="status" aria-live="polite" tabindex="-1"></div>
+  <div id="estado" class="avisos" role="status" aria-live="polite" tabindex="-1"></div>
 
   <main id="contenido">
-    <section id="catalogo" aria-labelledby="titulo-catalogo">
-      <h1 id="titulo-catalogo">Catálogo de recursos</h1>
-      <form id="filtros" class="filtros">
+    <!-- ======================================================= INICIO -->
+    <section id="inicio" class="vista" aria-labelledby="titulo-inicio">
+      <div class="bienvenida">
+        <div>
+          <h2 id="titulo-inicio" tabindex="-1">Hola</h2>
+          <p id="rol-descripcion" class="rol-descripcion"></p>
+        </div>
+        <span id="rol-insignia" class="rol-insignia"></span>
+      </div>
+
+      <div class="inicio-columnas">
+        <div>
+          <h3 class="subtitulo-seccion">Lo que requiere tu atención</h3>
+          <div id="pendientes-inicio" class="lista-atencion"></div>
+          <h3 class="subtitulo-seccion">Impacto en el campus</h3>
+          <div id="impacto-inicio" class="impacto"></div>
+        </div>
+
+        <aside class="como-funciona" aria-labelledby="titulo-como">
+          <h3 id="titulo-como">Cómo funciona un préstamo</h3>
+          <ol class="pasos-guia">
+            <li><strong>Busca y pide fechas.</strong> En el catálogo eliges un recurso y las fechas en que lo necesitas (hasta 30 días).</li>
+            <li><strong>La propietaria decide.</strong> Aprueba o rechaza. Si otra persona ya tiene esas fechas, entras en la <em>lista de espera</em> por orden de llegada.</li>
+            <li><strong>Recoges el recurso.</strong> Cuando te lo entregan, el préstamo queda «En préstamo».</li>
+            <li><strong>Lo devuelves.</strong> Se registra la devolución y las fechas quedan libres para quien sigue en la lista.</li>
+          </ol>
+          <p class="nota">¿Algo no funciona? Usa <strong>Reportar avería</strong> en el catálogo: se abre una orden de reparación y el recurso no se presta hasta que se arregle.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================== CATÁLOGO -->
+    <section id="catalogo" class="vista" aria-labelledby="titulo-catalogo" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2 id="titulo-catalogo" tabindex="-1">Catálogo de recursos</h2>
+          <p class="vista-ayuda">Calculadoras, kits, periféricos y herramientas que la comunidad presta. Indica tus fechas para ver qué está libre.</p>
+        </div>
+        <button type="button" id="btn-publicar" class="secundario" hidden>+ Publicar un recurso</button>
+      </div>
+
+      <form id="filtros" class="filtros" role="search" aria-label="Buscar recursos">
+        <div class="campo crece">
+          <label for="filtro-texto">Buscar</label>
+          <input type="search" id="filtro-texto" placeholder="Ej.: calculadora, Arduino…" autocomplete="off">
+        </div>
         <div class="campo">
           <label for="filtro-categoria">Categoría</label>
           <select id="filtro-categoria">
             <option value="">Todas</option>
             <option value="calculadora">Calculadoras</option>
-            <option value="kit">Kits</option>
+            <option value="kit">Kits de electrónica</option>
             <option value="periferico">Periféricos</option>
             <option value="herramienta">Herramientas</option>
           </select>
         </div>
-        <div class="campo">
-          <label for="filtro-desde">Disponible desde</label>
-          <input type="date" id="filtro-desde">
+        <fieldset class="grupo-fechas">
+          <legend>¿Para qué fechas? <span class="opcional">(opcional)</span></legend>
+          <div class="fechas-fila">
+            <div class="campo">
+              <label for="filtro-desde">Desde</label>
+              <input type="date" id="filtro-desde">
+            </div>
+            <div class="campo">
+              <label for="filtro-hasta">Hasta</label>
+              <input type="date" id="filtro-hasta">
+            </div>
+          </div>
+        </fieldset>
+        <div class="filtros-botones">
+          <button type="submit">Buscar</button>
+          <button type="button" id="limpiar-filtros" class="texto">Limpiar</button>
         </div>
-        <div class="campo">
-          <label for="filtro-hasta">hasta</label>
-          <input type="date" id="filtro-hasta">
-        </div>
-        <button type="submit">Filtrar</button>
       </form>
+
+      <p id="resumen-catalogo" class="resumen" aria-live="polite"></p>
       <div id="lista-recursos" class="tarjetas"></div>
+    </section>
 
-      <details id="publicar" class="publicar" hidden>
-        <summary>Publicar un recurso</summary>
-        <form id="form-publicar" class="formulario">
-          <div class="campo">
-            <label for="pub-nombre">Nombre</label>
-            <input id="pub-nombre" required maxlength="80">
-          </div>
-          <div class="campo">
-            <label for="pub-categoria">Categoría</label>
-            <select id="pub-categoria" required>
-              <option value="calculadora">Calculadora</option>
-              <option value="kit">Kit</option>
-              <option value="periferico">Periférico</option>
-              <option value="herramienta">Herramienta</option>
-            </select>
-          </div>
-          <div class="campo ancho">
-            <label for="pub-descripcion">Descripción (opcional)</label>
-            <textarea id="pub-descripcion" maxlength="300" rows="2"></textarea>
-          </div>
-          <button type="submit">Publicar</button>
-        </form>
+    <!-- ================================================== SOLICITUDES -->
+    <section id="solicitudes" class="vista" aria-labelledby="titulo-solicitudes" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2 id="titulo-solicitudes" tabindex="-1">Solicitudes de préstamo</h2>
+          <p class="vista-ayuda">Cada tarjeta muestra en qué paso va el préstamo y qué sigue. Las que dicen <strong>«Te toca»</strong> esperan una acción tuya.</p>
+        </div>
+        <div class="campo en-linea">
+          <label for="filtro-solicitudes">Mostrar</label>
+          <select id="filtro-solicitudes"></select>
+        </div>
+      </div>
+
+      <details class="leyenda">
+        <summary>¿Qué significa cada estado?</summary>
+        <dl id="leyenda-estados" class="leyenda-lista"></dl>
       </details>
+
+      <div id="lista-solicitudes"></div>
     </section>
 
-    <section id="solicitudes" aria-labelledby="titulo-solicitudes">
-      <h2 id="titulo-solicitudes">Solicitudes de préstamo</h2>
-      <div class="campo en-linea">
-        <label for="filtro-solicitudes">Mostrar</label>
-        <select id="filtro-solicitudes">
-          <option value="relevantes">Mías y las que me toca gestionar</option>
-          <option value="todas">Todas</option>
-        </select>
+    <!-- ================================================= REPARACIONES -->
+    <section id="reparaciones" class="vista" aria-labelledby="titulo-reparaciones" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2 id="titulo-reparaciones" tabindex="-1">Reparaciones</h2>
+          <p id="ayuda-reparaciones" class="vista-ayuda"></p>
+        </div>
       </div>
-      <div class="tabla-envoltura">
-        <table>
-          <caption class="solo-lector">Solicitudes con su estado y acciones disponibles</caption>
-          <thead>
-            <tr>
-              <th scope="col">#</th><th scope="col">Recurso</th><th scope="col">Solicitante</th>
-              <th scope="col">Fechas</th><th scope="col">Estado</th><th scope="col">Nota</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-solicitudes"></tbody>
-        </table>
+      <div id="lista-ordenes"></div>
+    </section>
+
+    <!-- ======================================================== PANEL -->
+    <section id="panel" class="vista" aria-labelledby="titulo-panel" hidden>
+      <div class="vista-cabecera">
+        <div>
+          <h2 id="titulo-panel" tabindex="-1">Panel de circulación</h2>
+          <p class="vista-ayuda">Cómo se mueven los préstamos y cuánto se está reutilizando y reparando.</p>
+        </div>
       </div>
-    </section>
-
-    <section id="reparaciones" aria-labelledby="titulo-reparaciones">
-      <h2 id="titulo-reparaciones">Órdenes de reparación</h2>
-      <div id="lista-ordenes" class="ordenes"></div>
-    </section>
-
-    <section id="panel" aria-labelledby="titulo-panel">
-      <h2 id="titulo-panel">Panel de circulación</h2>
       <div id="indicadores" class="indicadores"></div>
       <p id="nota-panel" class="nota"></p>
     </section>
   </main>
 
   <footer class="pie">
-    Prototipo académico IS-505 · Datos sintéticos · Sin pagos reales
+    Prototipo académico IS-505 · Personas y datos ficticios · Sin pagos reales
   </footer>
+
+  <!-- ===================================================== DIÁLOGOS -->
+  <dialog id="dlg-solicitar" class="dialogo" aria-labelledby="dlg-solicitar-titulo">
+    <form id="form-solicitar" method="dialog" novalidate>
+      <h2 id="dlg-solicitar-titulo">Solicitar préstamo</h2>
+      <p id="dlg-solicitar-recurso" class="dialogo-sub"></p>
+      <div id="dlg-solicitar-contexto" class="dialogo-contexto"></div>
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="dlg-ini">Desde</label>
+          <input type="date" id="dlg-ini" required>
+        </div>
+        <div class="campo">
+          <label for="dlg-fin">Hasta</label>
+          <input type="date" id="dlg-fin" required>
+        </div>
+      </div>
+      <p id="dlg-solicitar-resumen" class="dialogo-resumen" aria-live="polite"></p>
+      <p id="dlg-solicitar-error" class="dialogo-error" role="alert" hidden></p>
+      <div class="dialogo-acciones">
+        <button type="button" class="secundario" data-cerrar>Cancelar</button>
+        <button type="submit" id="dlg-solicitar-enviar">Enviar solicitud</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-texto" class="dialogo" aria-labelledby="dlg-texto-titulo">
+    <form id="form-texto" method="dialog" novalidate>
+      <h2 id="dlg-texto-titulo"></h2>
+      <p id="dlg-texto-ayuda" class="dialogo-sub"></p>
+      <div id="dlg-texto-grupo" class="campo">
+        <label for="dlg-texto-campo" id="dlg-texto-etiqueta"></label>
+        <textarea id="dlg-texto-campo" rows="3" maxlength="300"></textarea>
+      </div>
+      <p id="dlg-texto-error" class="dialogo-error" role="alert" hidden></p>
+      <div class="dialogo-acciones">
+        <button type="button" class="secundario" data-cerrar>Volver</button>
+        <button type="submit" id="dlg-texto-enviar"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-publicar" class="dialogo" aria-labelledby="dlg-publicar-titulo">
+    <form id="form-publicar" method="dialog" novalidate>
+      <h2 id="dlg-publicar-titulo">Publicar un recurso</h2>
+      <p class="dialogo-sub">Quedará disponible en el catálogo con tu nombre como propietario.</p>
+      <div class="campo">
+        <label for="pub-nombre">Nombre</label>
+        <input id="pub-nombre" required maxlength="80" placeholder="Ej.: Calculadora Casio fx-82">
+      </div>
+      <div class="campo">
+        <label for="pub-categoria">Categoría</label>
+        <select id="pub-categoria" required>
+          <option value="calculadora">Calculadora</option>
+          <option value="kit">Kit de electrónica</option>
+          <option value="periferico">Periférico</option>
+          <option value="herramienta">Herramienta</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="pub-descripcion">Descripción <span class="opcional">(opcional)</span></label>
+        <textarea id="pub-descripcion" maxlength="300" rows="3" placeholder="Qué incluye y en qué estado está"></textarea>
+      </div>
+      <p id="dlg-publicar-error" class="dialogo-error" role="alert" hidden></p>
+      <div class="dialogo-acciones">
+        <button type="button" class="secundario" data-cerrar>Cancelar</button>
+        <button type="submit">Publicar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

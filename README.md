@@ -38,13 +38,13 @@ La primera ejecución crea `recircula.db` con datos de demostración. Para reini
 
 Para el experimento Lean Startup, `RECIRCULA_PROTOTIPO=antes python -m app` muestra la versión previa a la mejora de la lista de espera (ver `docs/lean-startup/`).
 
-En la interfaz, use el selector **“Actuar como”** para cambiar entre identidades ficticias: estudiante, propietaria o coordinación. La documentación interactiva de la API está en http://127.0.0.1:8000/docs.
+En la interfaz, use el selector **“Estás usando la app como”** (arriba a la derecha) para cambiar entre identidades ficticias: estudiante, propietaria o coordinación. La app se organiza en pestañas: **Inicio** (lo que requiere tu atención y cómo funciona un préstamo), **Catálogo**, **Solicitudes** (cada tarjeta muestra el paso actual y qué sigue), **Reparaciones** y **Panel**. Capturas en `docs/prototipo/capturas/interfaz-*.png`. La documentación interactiva de la API está en http://127.0.0.1:8000/docs.
 
 ## Pruebas y calidad
 
 ```bash
 ruff check .                                   # análisis estático
-pytest                                         # 98 pruebas
+pytest                                         # 109 pruebas
 pytest tests/unit                              # reglas de negocio (rápidas, sin BD ni HTTP)
 pytest tests/integracion                       # flujo principal por HTTP, errores, permisos, accesibilidad
 pytest --cov --cov-report=term-missing         # cobertura de líneas y ramas de app/
