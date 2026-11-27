@@ -83,7 +83,8 @@ function tarjetaRecurso(r) {
       accion(api("POST", "/api/solicitudes", {
         recurso_id: r.id, fecha_inicio: $(`#${id}-ini`).value, fecha_fin: $(`#${id}-fin`).value,
       }), (s) => s.estado === "EN_ESPERA"
-        ? `Solicitud #${s.id} registrada en lista de espera: el recurso está ocupado en esas fechas.`
+        ? `Solicitud #${s.id} registrada en lista de espera: el recurso está ocupado en esas fechas.` +
+          (s.espera ? ` Estás en el puesto ${s.espera.posicion} de ${s.espera.total}.` : "")
         : `Solicitud #${s.id} enviada. ${s.nota || "Queda pendiente de aprobación."}`);
     } },
   },
@@ -169,8 +170,23 @@ function filaSolicitud(s) {
   return h("tr", {},
     h("td", {}, s.id), h("td", {}, s.recurso.nombre), h("td", {}, s.solicitante.nombre),
     h("td", {}, rango(s.periodo), s.fecha_devolucion ? h("div", { class: "nota" }, `Devuelta: ${s.fecha_devolucion}`) : null),
-    h("td", {}, insignia(s.estado)), h("td", {}, s.nota || "—"),
+    h("td", {}, insignia(s.estado)), h("td", {}, s.espera ? explicarEspera(s) : (s.nota || "—")),
     h("td", {}, acciones.length ? h("div", { class: "acciones" }, acciones) : "—"));
+}
+
+const fecha = (iso) => { const [a, m, d] = iso.split("-"); return `${d}/${m}/${a}`; };
+
+// Mejora del experimento Lean Startup: la espera se explica con datos actuales.
+function explicarEspera(s) {
+  const e = s.espera;
+  const motivo = e.ocupado_hasta
+    ? `Esas fechas ya están confirmadas para otra persona hasta el ${fecha(e.ocupado_hasta)}.`
+    : `La solicitud #${e.detras_de}, que llegó antes, tiene prioridad para esas fechas.`;
+  return h("div", { class: "espera" },
+    h("strong", {}, `Puesto ${e.posicion} de ${e.total} en la lista de espera.`), " ", motivo,
+    h("div", { class: "nota" }, estado.usuario && estado.usuario.id === s.solicitante.id
+      ? "Si esas fechas se liberan, tu solicitud vuelve a Pendiente y la propietaria decide; no se aprueba sola. Si la necesitas antes, busca otro recurso de la misma categoría en el catálogo."
+      : "Si esas fechas se liberan, vuelve a Pendiente para que la apruebes o la rechaces; no se aprueba sola."));
 }
 
 // ---------------------------------------------------------------- reparaciones

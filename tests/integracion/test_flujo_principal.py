@@ -126,3 +126,23 @@ def test_interfaz_web_se_sirve(cliente):
     r = cliente.get("/")
     assert r.status_code == 200 and "ReCircula Campus" in r.text
     assert cliente.get("/static/app.js").status_code == 200
+
+
+def test_prototipo_antes_y_despues_de_la_mejora_de_espera():
+    """Experimento Lean Startup: misma situación, con y sin la explicación de la espera."""
+    hora = lambda: datetime(2026, 11, 20, 9, 0)  # noqa: E731
+    resultados = {}
+    for mejora in (False, True):
+        app = create_app(":memory:", reloj=hora, sembrar=True, mejora_espera=mejora)
+        with TestClient(app) as c:
+            u = ids_por_nombre(c)
+            calc = recurso_por_nombre(c, "Calculadora Casio fx-991")
+            pendientes = c.get("/api/solicitudes", params={"recurso_id": calc["id"],
+                                                           "estado": "PENDIENTE"}).json()
+            c.post(f"/api/solicitudes/{pendientes[0]['id']}/aprobar", headers=como(u["Ana Torres"]))
+            espera = c.get("/api/solicitudes", params={"estado": "EN_ESPERA"}).json()[0]
+            resultados[mejora] = (c.get("/api/salud").json()["prototipo"], espera["espera"])
+        app.state.servicio.repo.cerrar()
+    assert resultados[False] == ("antes", None)
+    version, info = resultados[True]
+    assert version == "despues" and info["posicion"] == 1 and info["ocupado_hasta"]

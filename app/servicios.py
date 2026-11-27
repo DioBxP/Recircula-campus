@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from app.dominio import (
     ConflictoDeFechas,
@@ -211,6 +211,29 @@ class ServicioReCircula:
             self.repo.guardar_solicitud(s)
             promovidas.append(s)
         return promovidas
+
+    def info_espera(self, s: Solicitud) -> dict | None:
+        """Explica una solicitud EN_ESPERA con datos actuales (no con una nota fija).
+
+        posicion/total: lugar en la lista de espera del recurso (orden de llegada).
+        ocupado_hasta/libre_desde: fin del préstamo confirmado que la bloquea, si existe.
+        detras_de: id de la solicitud pendiente, llegada antes, que tiene prioridad.
+        """
+        if s.estado is not EstadoSolicitud.EN_ESPERA:
+            return None
+        todas = self.repo.solicitudes_de_recurso(s.recurso_id)
+        en_espera = [x.id for x in todas if x.estado is EstadoSolicitud.EN_ESPERA]
+        bloqueos = [x.periodo.fin for x in todas
+                    if x.ocupa_calendario and x.periodo.se_superpone(s.periodo)]
+        hasta = max(bloqueos) if bloqueos else None
+        previa = self._pendiente_previa(s, todas)
+        return {
+            "posicion": en_espera.index(s.id) + 1,
+            "total": len(en_espera),
+            "ocupado_hasta": hasta.isoformat() if hasta else None,
+            "libre_desde": (hasta + timedelta(days=1)).isoformat() if hasta else None,
+            "detras_de": previa.id if previa else None,
+        }
 
     @staticmethod
     def _pendiente_previa(s: Solicitud, todas: list[Solicitud]) -> Solicitud | None:

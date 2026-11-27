@@ -117,3 +117,4 @@ td .acciones { display: flex; gap: .35rem; flex-wrap: wrap; }
 .pie { text-align: center; color: var(--texto-suave); padding: 1.5rem; font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.espera { display: grid; gap: .25rem; }

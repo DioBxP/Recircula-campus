@@ -76,7 +76,9 @@ def _rango(p: Periodo) -> dict:
 
 
 def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = datetime.now,
-               sembrar: bool = False) -> FastAPI:
+               sembrar: bool = False, mejora_espera: bool = True) -> FastAPI:
+    """`mejora_espera=False` reproduce el prototipo "antes" del experimento Lean Startup:
+    la solicitud en espera solo muestra una nota fija, sin posición ni fecha."""
     repo = Repositorio(ruta_db)
     srv = ServicioReCircula(repo, reloj)
     if sembrar and not repo.listar_usuarios():
@@ -133,7 +135,9 @@ def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = dateti
 
     def solicitud_json(s: Solicitud) -> dict:
         r = repo.obtener_recurso(s.recurso_id)
+        espera = srv.info_espera(s) if mejora_espera else None
         return {
+            "espera": espera,
             "id": s.id, "estado": s.estado.value, "nota": s.nota,
             "recurso": {"id": s.recurso_id, "nombre": r.nombre if r else "?",
                         "propietario_id": r.propietario_id if r else None},
@@ -159,7 +163,8 @@ def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = dateti
     # --- rutas --------------------------------------------------------------------
     @app.get("/api/salud")
     def salud():
-        return {"estado": "ok", "hoy": srv.hoy().isoformat()}
+        return {"estado": "ok", "hoy": srv.hoy().isoformat(),
+                "prototipo": "despues" if mejora_espera else "antes"}
 
     @app.get("/api/usuarios")
     def usuarios():

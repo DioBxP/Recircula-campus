@@ -228,3 +228,33 @@ def test_cancelar_una_pendiente_tambien_mueve_la_lista(m):
     m.srv.cancelar(m.est1.id, s1.id)
     m.srv.cancelar(m.est2.id, primera.id)
     assert m.srv.solicitud(segunda.id).estado is S.PENDIENTE
+
+
+# --- Mejora del experimento Lean Startup: la espera explica posición, motivo y siguiente paso ---
+
+def test_info_de_espera_por_prestamo_confirmado(m):
+    s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+    m.srv.aprobar(m.duena.id, s1.id)
+    a = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+    b = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(27))
+    info = m.srv.info_espera(m.srv.solicitud(b.id))
+    assert info["posicion"] == 2 and info["total"] == 2
+    assert info["ocupado_hasta"] == "2026-11-25"
+    assert info["libre_desde"] == "2026-11-26"
+    assert m.srv.info_espera(m.srv.solicitud(a.id))["posicion"] == 1
+
+
+def test_info_de_espera_detras_de_una_pendiente(m):
+    s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+    m.srv.aprobar(m.duena.id, s1.id)
+    primera = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+    segunda = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(26))
+    m.srv.cancelar(m.est1.id, s1.id)                       # primera pasa a PENDIENTE
+    info = m.srv.info_espera(m.srv.solicitud(segunda.id))
+    assert info["ocupado_hasta"] is None
+    assert info["detras_de"] == primera.id
+
+
+def test_info_de_espera_solo_aplica_a_solicitudes_en_espera(m):
+    s = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+    assert m.srv.info_espera(s) is None
