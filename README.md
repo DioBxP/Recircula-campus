@@ -36,6 +36,8 @@ python -m app                      # http://127.0.0.1:8000
 
 La primera ejecución crea `recircula.db` con datos de demostración. Para reiniciar la demo, borre ese archivo. Variables opcionales: `RECIRCULA_DB` (ruta de la base) y `PORT` (puerto).
 
+Para el experimento Lean Startup, `RECIRCULA_PROTOTIPO=antes python -m app` muestra la versión previa a la mejora de la lista de espera (ver `docs/lean-startup/`).
+
 En la interfaz, use el selector **“Actuar como”** para cambiar entre identidades ficticias: estudiante, propietaria o coordinación. La documentación interactiva de la API está en http://127.0.0.1:8000/docs.
 
 ## Pruebas y calidad
@@ -81,6 +83,7 @@ scripts/           crear issues del backlog en GitHub
 | [docs/bitacora-ia.md](docs/bitacora-ia.md) | Uso de IA, verificación y riesgos |
 | [docs/retrospectiva.md](docs/retrospectiva.md) | Revisiones y retrospectivas semanales |
 | [docs/guion-demo.md](docs/guion-demo.md) | Guion de la demo de 5–7 minutos |
+| [docs/lean-startup/](docs/lean-startup/README.md) | Experimento construir–medir–aprender: hipótesis, versiones antes/después y capturas |
 
 ## Subir a GitHub
 
