@@ -155,6 +155,7 @@ class ServicioReCircula:
             s.rechazar()
             s.nota = _texto(motivo, "motivo", obligatorio=False, maximo=LARGO_MAXIMO_TEXTO)
             self.repo.guardar_solicitud(s)
+            self._promover_lista_espera(s.recurso_id)
             return s
 
     # --- HU-05 entregar / devolver -------------------------------------------
@@ -187,29 +188,35 @@ class ServicioReCircula:
             s = self.solicitud(solicitud_id)
             if s.solicitante_id != u.id and not u.es_coordinador:
                 raise PermisoDenegado("Solo quien hizo la solicitud puede cancelarla")
-            liberaba = s.ocupa_calendario
             s.cancelar()
             self.repo.guardar_solicitud(s)
-            promovidas = self._promover_lista_espera(s.recurso_id) if liberaba else []
-            return ResultadoDevolucion(s, promovidas)
+            return ResultadoDevolucion(s, self._promover_lista_espera(s.recurso_id))
 
     def _promover_lista_espera(self, recurso_id: int) -> list[Solicitud]:
-        """Al liberarse fechas, la lista de espera avanza en orden de llegada (FIFO).
+        """La lista de espera avanza en orden de llegada (FIFO) cada vez que algo cambia.
 
-        La solicitud promovida vuelve a PENDIENTE: requiere aprobación humana.
+        Una solicitud en espera vuelve a PENDIENTE (requiere aprobación humana) si sus
+        fechas no chocan con un préstamo confirmado ni con una solicitud pendiente que
+        llegó antes que ella. Se llama al devolver, cancelar y rechazar.
         """
-        todas = self.repo.solicitudes_de_recurso(recurso_id)
+        todas = self.repo.solicitudes_de_recurso(recurso_id)  # ordenadas por llegada (id)
         promovidas: list[Solicitud] = []
-        for s in todas:  # ya vienen ordenadas por id (orden de llegada)
+        for s in todas:
             if s.estado is not EstadoSolicitud.EN_ESPERA or s.periodo.fin < self.hoy():
                 continue
-            choca_con_promovida = any(p.periodo.se_superpone(s.periodo) for p in promovidas)
-            if not hay_conflicto(s.periodo, todas) and not choca_con_promovida:
-                s.promover()
-                s.nota = "Promovida desde la lista de espera: pendiente de aprobación"
-                self.repo.guardar_solicitud(s)
-                promovidas.append(s)
+            if hay_conflicto(s.periodo, todas) or self._pendiente_previa(s, todas):
+                continue
+            s.promover()  # muta el objeto en `todas`: cuenta para las siguientes
+            s.nota = "Promovida desde la lista de espera: pendiente de aprobación"
+            self.repo.guardar_solicitud(s)
+            promovidas.append(s)
         return promovidas
+
+    @staticmethod
+    def _pendiente_previa(s: Solicitud, todas: list[Solicitud]) -> Solicitud | None:
+        """Primera solicitud PENDIENTE, llegada antes que `s`, cuyas fechas chocan con `s`."""
+        return next((p for p in todas if p.id < s.id and p.estado is EstadoSolicitud.PENDIENTE
+                     and p.periodo.se_superpone(s.periodo)), None)
 
     # --- HU-06 averías y reparaciones ----------------------------------------
     def reportar_averia(self, usuario_id: int, recurso_id: int,
