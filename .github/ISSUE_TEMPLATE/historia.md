@@ -15,6 +15,6 @@ labels: historia
 - Pruebas:
 
 ### Registro de flujo
-| Listo | En desarrollo | En revisión | Hecho | Días bloqueada | Pareja |
-|---|---|---|---|---|---|
-| | | | | | |
+| Por hacer (solicitud) | En desarrollo (inicio) | En revisión | Pruebas | Hecho (fin) | Días bloqueada | Responsable / pareja | Evidencia |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |

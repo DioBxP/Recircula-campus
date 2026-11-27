@@ -12,6 +12,7 @@
 | 3 | 25/11/2026 | Servicio, persistencia y API | `app/servicios.py`, `app/repositorio.py`, `app/api.py` | 98 pruebas, cobertura ≈ 98 %, ruff | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` **falló**: aprobar una solicitud en espera devolvía “conflicto de fechas” en lugar de “transición inválida”. Se corrigió el orden de validación (`exigir_transicion`) | | |
 | 4 | 25/11/2026 | Interfaz web accesible | `app/static/*` | Captura con navegador automatizado; pruebas de accesibilidad estáticas | Faltaba un favicon (error 404 en la consola); se corrigió | | |
 | 5 | 25/11/2026 | Pipeline de CI | `.github/workflows/ci.yml` | Se ejecutaron localmente los mismos pasos | No se pudo correr en GitHub desde el entorno de la IA: **verificar la primera ejecución real en Actions** | | |
+| 7 | 27/11/2026 | Informe de la tarea *Tablero Kanban* | Políticas de 6 columnas, simulación identificada de fechas y métricas, análisis del cuello de botella | Se verificaron por script los límites WIP y se recalcularon las métricas | Se corrigió la columna de WIP semanal (se había tomado mal el día de corte) | | |
 | 6 | 25/11/2026 | Modelos, trazabilidad e informe | `docs/modelos.md`, `docs/trazabilidad.md` | Los nombres de clases y pruebas se comprobaron contra el código | — | | |
 
 ## Riesgos identificados al usar IA y cómo se mitigan
