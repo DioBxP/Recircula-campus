@@ -78,6 +78,8 @@ scripts/           crear issues del backlog en GitHub
 | [docs/trazabilidad.md](docs/trazabilidad.md) | 8 trazas historia → modelo → código → prueba |
 | [docs/kanban.md](docs/kanban.md) | Tablero, políticas, WIP, DoD, métricas y configuración de GitHub Projects |
 | [docs/xp.md](docs/xp.md) | Ciclos TDD, parejas, refactorización, CI, cobertura |
+| [docs/adr/0001-concurrencia-sqlite.md](docs/adr/0001-concurrencia-sqlite.md) | Decisión de arquitectura: concurrencia con SQLite |
+| [docs/modelos/proceso-prestamo.bpmn](docs/modelos/proceso-prestamo.bpmn) | Proceso BPMN 2.0 editable (bpmn.io / Camunda Modeler) |
 | [docs/cambio-requisito.md](docs/cambio-requisito.md) | CR-01: análisis de impacto y evidencias |
 | [docs/contrato-entre-equipos.md](docs/contrato-entre-equipos.md) | Dependencia con EventoVivo y contrato |
 | [docs/bitacora-ia.md](docs/bitacora-ia.md) | Uso de IA, verificación y riesgos |
