@@ -1,6 +1,6 @@
 # Experimento Lean Startup (construir–medir–aprender)
 
-El ensayo completo es un documento aparte (ver bitácora de IA). Aquí quedan los artefactos reproducibles.
+El ensayo completo es el documento *Lean Startup · ReCircula Campus* (enlace en el texto en línea de Moodle). Aquí quedan los artefactos reproducibles.
 
 ## Hipótesis de mayor riesgo (H1)
 
@@ -28,4 +28,13 @@ En Windows: `set RECIRCULA_PROTOTIPO=antes` y luego `python -m app`. Borre `reci
   commits `895c4df` (rojo) y `7a1c57c` (verde); salida en `docs/evidencias/tdd/ciclo4-*.txt`.
 - Mejora: commit `fd5363a` (`ServicioReCircula.info_espera`, interfaz y prueba antes/después).
 
-Los resultados con participantes reales **no** están aquí: se registran en la hoja del Anexo A del ensayo.
+Los resultados con participantes reales **no** están aquí: se registran en la planilla del Anexo B del ensayo (guion en el Anexo A).
+
+## Tareas de la prueba con participantes (resumen del guion)
+
+1. **T1 · Carla:** pedir la Casio para dentro de 2 a 3 días (queda pendiente).
+2. **Moderador · Ana:** aprobar la solicitud de Diego (la de Carla pasa a espera).
+3. **T2 · Carla:** explicar qué pasó, por qué y qué sigue (**M1**); decir qué haría si el examen fuera en 3 días (**M2**).
+4. **T3 · Ana:** entregar y registrar la devolución de Diego; explicar qué pasó con la lista de espera.
+
+Umbral: al menos 2 de 3 participantes cumplen M1 y M2.
