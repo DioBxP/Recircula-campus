@@ -1,0 +1,50 @@
+$ pytest tests/unit/test_servicio_prestamos.py -k 'mueve_la_lista or promueve_a_quien'   # 2026-11-27T20:58:11Z
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_rechazar_una_pendiente_promueve_a_quien_esperaba_detras _________
+
+m = <tests.conftest.Mundo object at 0x7fa142ceca50>
+
+    def test_rechazar_una_pendiente_promueve_a_quien_esperaba_detras(m):
+        s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+        m.srv.aprobar(m.duena.id, s1.id)
+        primera = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+        segunda = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(26))
+        m.srv.cancelar(m.est1.id, s1.id)            # primera pasa a PENDIENTE; segunda sigue detrás
+        assert m.srv.solicitud(segunda.id).estado is S.EN_ESPERA
+        m.srv.rechazar(m.duena.id, primera.id, "No puedo esas fechas")
+>       assert m.srv.solicitud(segunda.id).estado is S.PENDIENTE
+E       AssertionError: assert <EstadoSolicitud.EN_ESPERA: 'EN_ESPERA'> is <EstadoSolicitud.PENDIENTE: 'PENDIENTE'>
+E        +  where <EstadoSolicitud.EN_ESPERA: 'EN_ESPERA'> = Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera').estado
+E        +    where Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera') = solicitud(3)
+E        +      where solicitud = <app.servicios.ServicioReCircula object at 0x7fa142cece10>.solicitud
+E        +        where <app.servicios.ServicioReCircula object at 0x7fa142cece10> = <tests.conftest.Mundo object at 0x7fa142ceca50>.srv
+E        +      and   3 = Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera').id
+E        +  and   <EstadoSolicitud.PENDIENTE: 'PENDIENTE'> = S.PENDIENTE
+
+tests/unit/test_servicio_prestamos.py:220: AssertionError
+______________ test_cancelar_una_pendiente_tambien_mueve_la_lista ______________
+
+m = <tests.conftest.Mundo object at 0x7fa142cecf50>
+
+    def test_cancelar_una_pendiente_tambien_mueve_la_lista(m):
+        s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+        m.srv.aprobar(m.duena.id, s1.id)
+        primera = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+        segunda = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(26))
+        m.srv.cancelar(m.est1.id, s1.id)
+        m.srv.cancelar(m.est2.id, primera.id)
+>       assert m.srv.solicitud(segunda.id).estado is S.PENDIENTE
+E       AssertionError: assert <EstadoSolicitud.EN_ESPERA: 'EN_ESPERA'> is <EstadoSolicitud.PENDIENTE: 'PENDIENTE'>
+E        +  where <EstadoSolicitud.EN_ESPERA: 'EN_ESPERA'> = Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera').estado
+E        +    where Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera') = solicitud(3)
+E        +      where solicitud = <app.servicios.ServicioReCircula object at 0x7fa142ced1d0>.solicitud
+E        +        where <app.servicios.ServicioReCircula object at 0x7fa142ced1d0> = <tests.conftest.Mundo object at 0x7fa142cecf50>.srv
+E        +      and   3 = Solicitud(id=3, recurso_id=1, solicitante_id=6, periodo=Periodo(inicio=datetime.date(2026, 11, 25), fin=datetime.date(...PERA: 'EN_ESPERA'>, fecha_devolucion=None, creada_en='2026-11-20T10:00:00', nota='Recurso ocupado: en lista de espera').id
+E        +  and   <EstadoSolicitud.PENDIENTE: 'PENDIENTE'> = S.PENDIENTE
+
+tests/unit/test_servicio_prestamos.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_servicio_prestamos.py::test_rechazar_una_pendiente_promueve_a_quien_esperaba_detras
+FAILED tests/unit/test_servicio_prestamos.py::test_cancelar_una_pendiente_tambien_mueve_la_lista
+2 failed, 1 passed, 22 deselected in 0.04s

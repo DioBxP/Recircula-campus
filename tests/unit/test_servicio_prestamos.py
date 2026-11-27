@@ -205,3 +205,26 @@ def test_publicar_recurso_valida_campos(m):
         m.srv.publicar_recurso(m.duena.id, "x" * 81, "periferico")
     r = m.srv.publicar_recurso(m.duena.id, "Mouse inalámbrico", "Periferico")
     assert r.categoria == "periferico"
+
+
+# --- Hallazgo de la prueba piloto (Lean Startup): la lista de espera no debe atascarse ---
+
+def test_rechazar_una_pendiente_promueve_a_quien_esperaba_detras(m):
+    s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+    m.srv.aprobar(m.duena.id, s1.id)
+    primera = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+    segunda = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(26))
+    m.srv.cancelar(m.est1.id, s1.id)            # primera pasa a PENDIENTE; segunda sigue detrás
+    assert m.srv.solicitud(segunda.id).estado is S.EN_ESPERA
+    m.srv.rechazar(m.duena.id, primera.id, "No puedo esas fechas")
+    assert m.srv.solicitud(segunda.id).estado is S.PENDIENTE
+
+
+def test_cancelar_una_pendiente_tambien_mueve_la_lista(m):
+    s1 = m.srv.solicitar(m.est1.id, m.calc.id, d(22), d(25))
+    m.srv.aprobar(m.duena.id, s1.id)
+    primera = m.srv.solicitar(m.est2.id, m.calc.id, d(24), d(26))
+    segunda = m.srv.solicitar(m.est3.id, m.calc.id, d(25), d(26))
+    m.srv.cancelar(m.est1.id, s1.id)
+    m.srv.cancelar(m.est2.id, primera.id)
+    assert m.srv.solicitud(segunda.id).estado is S.PENDIENTE
