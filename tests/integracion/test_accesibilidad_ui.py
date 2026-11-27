@@ -87,3 +87,45 @@ def test_script_no_inyecta_html():
 def test_foco_visible_definido():
     css = (ESTATICOS / "styles.css").read_text(encoding="utf-8")
     assert ":focus-visible" in css
+
+
+# --- Contraste de color (WCAG 2.x, texto normal: mínimo 4,5:1) ---------------------
+
+def _variables_css() -> dict[str, str]:
+    import re
+
+    css = (ESTATICOS / "styles.css").read_text(encoding="utf-8")
+    raiz = css[css.index(":root"):css.index("}", css.index(":root"))]
+    return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", raiz))
+
+
+def _luminancia(hexa: str) -> float:
+    canales = [int(hexa[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lineal = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canales]
+    return 0.2126 * lineal[0] + 0.7152 * lineal[1] + 0.0722 * lineal[2]
+
+
+def contraste(a: str, b: str) -> float:
+    la, lb = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+PARES_DE_TEXTO = [
+    ("texto", "fondo"), ("texto", "superficie"), ("texto-suave", "fondo"),
+    ("texto-suave", "superficie"), ("error-texto", "error-fondo"), ("ok-texto", "ok-fondo"),
+    ("primario", "superficie"),          # botones secundarios y enlaces
+]
+
+
+def test_contraste_de_texto_cumple_wcag_aa():
+    v = _variables_css()
+    resultados = {f"{t}/{f}": round(contraste(v[t], v[f]), 2) for t, f in PARES_DE_TEXTO}
+    resultados["blanco/primario"] = round(contraste("#ffffff", v["primario"]), 2)
+    resultados["blanco/primario-oscuro"] = round(contraste("#ffffff", v["primario-oscuro"]), 2)
+    insuficientes = {k: r for k, r in resultados.items() if r < 4.5}
+    assert insuficientes == {}, f"Contraste insuficiente: {insuficientes}"
+
+
+def test_estado_de_carga_se_anuncia():
+    js = (ESTATICOS / "app.js").read_text(encoding="utf-8")
+    assert 'setAttribute("aria-busy", "true")' in js and "Cargando" in js

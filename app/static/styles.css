@@ -114,6 +114,8 @@ td .acciones { display: flex; gap: .35rem; flex-wrap: wrap; }
 .publicar summary { cursor: pointer; font-weight: 700; }
 .nota { color: var(--texto-suave); font-size: .9rem; }
 .vacio { color: var(--texto-suave); font-style: italic; }
+.cargando { color: var(--texto-suave); font-weight: 600; }
+.cargando::before { content: "⏳ "; }
 .pie { text-align: center; color: var(--texto-suave); padding: 1.5rem; font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

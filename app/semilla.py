@@ -19,6 +19,8 @@ def sembrar_datos(srv: ServicioReCircula) -> None:
     carla = repo.crear_usuario("Carla Mena (estudiante)", Rol.SOLICITANTE)
     diego = repo.crear_usuario("Diego Vera (estudiante)", Rol.SOLICITANTE)
     elena = repo.crear_usuario("Elena Ruiz (estudiante)", Rol.SOLICITANTE)
+    # Usuario nuevo, sin historial: muestra el estado vacío de "Mis solicitudes".
+    repo.crear_usuario("Fernando Ríos (estudiante nuevo)", Rol.SOLICITANTE)
 
     calc = repo.crear_recurso("Calculadora Casio fx-991", "calculadora",
                               "Científica, con estuche. Ideal para Cálculo y Física.", ana.id)

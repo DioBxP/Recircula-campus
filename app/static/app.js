@@ -138,7 +138,10 @@ async function cargarSolicitudes() {
     s.solicitante.id === u.id || u.rol === "COORDINADOR" || s.recurso.propietario_id === u.id);
   const cuerpo = $("#tabla-solicitudes");
   if (!visibles.length) {
-    cuerpo.replaceChildren(h("tr", {}, h("td", { colspan: 7, class: "vacio" }, "No hay solicitudes para mostrar.")));
+    const mensaje = filtro !== "todas" && u.rol === "SOLICITANTE"
+      ? "Todavía no tienes solicitudes. Busca un recurso en el catálogo y pulsa «Solicitar»."
+      : "No hay solicitudes para mostrar.";
+    cuerpo.replaceChildren(h("tr", {}, h("td", { colspan: 7, class: "vacio" }, mensaje)));
     return;
   }
   cuerpo.replaceChildren(...visibles.slice().reverse().map(filaSolicitud));
@@ -237,10 +240,27 @@ async function cargarPanel() {
 }
 
 // ---------------------------------------------------------------- arranque
+// Estado de carga: solo aparece si la respuesta tarda más de 250 ms (evita parpadeos).
+function mostrarCarga() {
+  const cargando = () => h("p", { class: "cargando" }, "Cargando…");
+  $("#lista-recursos").replaceChildren(cargando());
+  $("#tabla-solicitudes").replaceChildren(h("tr", {}, h("td", { colspan: 7 }, cargando())));
+  $("#lista-ordenes").replaceChildren(cargando());
+  $("#indicadores").replaceChildren(cargando());
+}
+
 async function refrescar() {
   const u = estado.usuario;
   $("#publicar").hidden = !u || u.rol === "SOLICITANTE";
-  await Promise.all([cargarRecursos(), cargarSolicitudes(), cargarOrdenes(), cargarPanel()]);
+  const principal = $("#contenido");
+  principal.setAttribute("aria-busy", "true");
+  const temporizador = setTimeout(mostrarCarga, 250);
+  try {
+    await Promise.all([cargarRecursos(), cargarSolicitudes(), cargarOrdenes(), cargarPanel()]);
+  } finally {
+    clearTimeout(temporizador);
+    principal.setAttribute("aria-busy", "false");
+  }
 }
 
 function recordarUsuario(id) {

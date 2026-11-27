@@ -1,0 +1,17 @@
+Recorrido con Tab desde el inicio de la página:
+   1. <a> 'Saltar al contenido' · foco: solid 3px
+   2. <select> 'Actuar como' · foco: solid 3px
+   3. <a> 'Catálogo' · foco: solid 3px
+   4. <a> 'Solicitudes' · foco: solid 3px
+   5. <a> 'Reparaciones' · foco: solid 3px
+   6. <a> 'Panel' · foco: solid 3px
+   7. <select> 'Categoría' · foco: solid 3px
+   8. <input> 'Disponible desde' · foco: solid 3px
+   9. <input> 'Disponible desde' · foco: solid 3px
+  10. <input> 'Disponible desde' · foco: solid 3px
+  11. <input> 'Disponible desde' · foco: none 3px
+  12. <input> 'hasta' · foco: solid 3px
+Confirmación: Solicitud #7 enviada. Queda pendiente de aprobación.
+Error (role=alert): La fecha de fin no puede ser anterior a la de inicio
+Alternativo: 7	Calculadora Casio fx-991	Carla Mena (estudiante)	2026-11-29 → 2026-11-30	EN ESPERA	 | Puesto 2 de 2 en la lista de espera. | Esas fechas ya están confirmadas para otra persona hasta el 01/12/2026. | Si esas fechas se liberan, tu solicitud vuelve a Pendiente y la propietaria decide; no se aprueba sola. Si la necesitas antes, busca otro recurso de la misma categoría en el catálogo. | 	 | Cancelar
+Carga: aria-busy=true; texto visible: Cargando…
