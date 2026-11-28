@@ -4,14 +4,25 @@
 
 Actividad integradora *Kanban + Extreme Programming* · Modelado Ágil de Software IS-505 · 2026-2 · Proyecto 2.
 
-![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
-<!-- Reemplace OWNER/REPO por su usuario y repositorio después de subirlo -->
+[![CI](https://github.com/DioBxP/recircula-campus/actions/workflows/ci.yml/badge.svg)](https://github.com/DioBxP/recircula-campus/actions/workflows/ci.yml)
 
 | | |
 |---|---|
 | **Equipo** | Integrante 1 · Integrante 2 · Integrante 3 · Integrante 4 · Integrante 5 |
 | **Tablero Kanban** | https://github.com/users/OWNER/projects/N (completar) |
 | **Docente** | Ing. Israel Julio Gómez, Mg. |
+
+## Actividades del curso
+
+Todas las actividades del Proyecto 2 están en este repositorio. Cada documento entregado está en `entregas/`, y su evidencia de trabajo, en `docs/` o en el código.
+
+| # | Actividad | Documento entregado | Evidencia en el repositorio |
+|---|---|---|---|
+| 1 | Planificación ágil (Unidad 2) | [`entregas/1-planificacion-agil-U2/`](entregas/1-planificacion-agil-U2/) | [`docs/backlog.md`](docs/backlog.md): historias, criterios de aceptación, RNF y prioridad |
+| 2 | Tablero Kanban (Unidad 3) | [`entregas/2-tablero-kanban-U3/`](entregas/2-tablero-kanban-U3/) | [`docs/kanban.md`](docs/kanban.md) y [`docs/kanban/`](docs/kanban/): columnas, WIP, métricas |
+| 3 | Lean Startup | [`entregas/3-lean-startup/`](entregas/3-lean-startup/) | [`docs/lean-startup/`](docs/lean-startup/): hipótesis, piloto, capturas antes/después |
+| 4 | Portafolio de modelado y validación (Unidad 4) | [`entregas/4-portafolio-U4/`](entregas/4-portafolio-U4/) | [`docs/modelos.md`](docs/modelos.md), [`docs/modelos/`](docs/modelos/) (BPMN), [`docs/adr/`](docs/adr/), [`docs/prototipo/`](docs/prototipo/), [`docs/trazabilidad.md`](docs/trazabilidad.md) |
+| 5 | Práctica integradora Kanban + XP | [`entregas/5-integradora-kanban-xp/`](entregas/5-integradora-kanban-xp/) (PDF único con anexos A–D) | código en [`app/`](app/), pruebas en [`tests/`](tests/), [CI](.github/workflows/ci.yml), [`docs/xp.md`](docs/xp.md), [`docs/evidencias/tdd/`](docs/evidencias/tdd/), [`docs/cambio-requisito.md`](docs/cambio-requisito.md), [`docs/retrospectiva.md`](docs/retrospectiva.md), [`docs/bitacora-ia.md`](docs/bitacora-ia.md), [`docs/guion-demo.md`](docs/guion-demo.md) |
 
 ## Qué hace
 
