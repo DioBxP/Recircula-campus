@@ -23,7 +23,7 @@ Todas las actividades del Proyecto 2 están en este repositorio. Cada documento 
 | 3 | Lean Startup | [`entregas/3-lean-startup/`](entregas/3-lean-startup/) | [`docs/lean-startup/`](docs/lean-startup/): hipótesis, piloto, capturas antes/después |
 | 4 | Portafolio de modelado y validación (Unidad 4) | [`entregas/4-portafolio-U4/`](entregas/4-portafolio-U4/) | [`docs/modelos.md`](docs/modelos.md), [`docs/modelos/`](docs/modelos/) (BPMN), [`docs/adr/`](docs/adr/), [`docs/prototipo/`](docs/prototipo/), [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | 5 | Práctica integradora Kanban + XP | [`entregas/5-integradora-kanban-xp/`](entregas/5-integradora-kanban-xp/) (PDF único con anexos A–D) | código en [`app/`](app/), pruebas en [`tests/`](tests/), [CI](.github/workflows/ci.yml), [`docs/xp.md`](docs/xp.md), [`docs/evidencias/tdd/`](docs/evidencias/tdd/), [`docs/cambio-requisito.md`](docs/cambio-requisito.md), [`docs/retrospectiva.md`](docs/retrospectiva.md), [`docs/bitacora-ia.md`](docs/bitacora-ia.md), [`docs/guion-demo.md`](docs/guion-demo.md) |
-| 6 | Práctica DevOps (GitHub Actions, pruebas y despliegue) | `entregas/6-devops/` | [`docs/devops/`](docs/devops/), [`.github/workflows/`](.github/workflows/), [`Dockerfile`](Dockerfile), [`CONTRIBUTING.md`](CONTRIBUTING.md) (estrategia de ramas) |
+| 6 | Práctica DevOps (GitHub Actions, pruebas y despliegue) | [`entregas/6-devops/`](entregas/6-devops/) | [`docs/devops/`](docs/devops/), [`.github/workflows/`](.github/workflows/), [`Dockerfile`](Dockerfile), [`CONTRIBUTING.md`](CONTRIBUTING.md) (estrategia de ramas) |
 
 ## Qué hace
 
