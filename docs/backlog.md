@@ -20,6 +20,7 @@
 | HU-10 | Cancelar una solicitud propia | Solicitante | Should | 3 | 1 | ✅ |
 | HU-11 | Recibir notificaciones por correo de cambios de estado | Solicitante | Could | 2 | 3 | ❌ |
 | HU-12 | Calificar el estado del recurso al devolverlo | Propietario | Could | 2 | 2 | ❌ |
+| HU-13 | Desplegar una versión verificada y poder volver a la anterior (práctica DevOps) | Coordinador | Should | 4 | 3 | ✅ (incremento 3) |
 
 ## Criterios de aceptación (verificables)
 
@@ -56,6 +57,13 @@ Cada criterio indica la prueba automatizada que lo verifica (ver `docs/trazabili
 
 **HU-07 Panel**
 - Muestra préstamos completados, en curso, pendientes, en espera, devoluciones con retraso, reparaciones completadas, órdenes abiertas y recursos reutilizados, aclarando que son datos sintéticos.
+
+**HU-13 Versión verificada y recuperable (DevOps)**
+- CA-13.1 `/api/salud` informa la versión y el commit desplegados.
+- CA-13.2 `/api/operacion` exige un token que llega por variable de entorno o secreto del pipeline: sin token configurado responde 503; sin cabecera o con un valor incorrecto, 401.
+- CA-13.3 Ni las respuestas ni los registros muestran el valor del token.
+- CA-13.4 Cada petición deja una línea de registro con método, ruta, estado y duración.
+- CA-13.5 Una versión solo se promueve a `estable` si su imagen pasa la verificación del recorrido principal y de los casos de error; `estable` puede volver a una versión anterior.
 
 **HU-09 Mantenimiento temporal (CR-01)**
 - Un recurso `DISPONIBLE` puede pasar a `EN_MANTENIMIENTO` indicando motivo; mientras tanto no se aprueba ni se entrega.

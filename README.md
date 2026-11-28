@@ -23,6 +23,7 @@ Todas las actividades del Proyecto 2 están en este repositorio. Cada documento 
 | 3 | Lean Startup | [`entregas/3-lean-startup/`](entregas/3-lean-startup/) | [`docs/lean-startup/`](docs/lean-startup/): hipótesis, piloto, capturas antes/después |
 | 4 | Portafolio de modelado y validación (Unidad 4) | [`entregas/4-portafolio-U4/`](entregas/4-portafolio-U4/) | [`docs/modelos.md`](docs/modelos.md), [`docs/modelos/`](docs/modelos/) (BPMN), [`docs/adr/`](docs/adr/), [`docs/prototipo/`](docs/prototipo/), [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | 5 | Práctica integradora Kanban + XP | [`entregas/5-integradora-kanban-xp/`](entregas/5-integradora-kanban-xp/) (PDF único con anexos A–D) | código en [`app/`](app/), pruebas en [`tests/`](tests/), [CI](.github/workflows/ci.yml), [`docs/xp.md`](docs/xp.md), [`docs/evidencias/tdd/`](docs/evidencias/tdd/), [`docs/cambio-requisito.md`](docs/cambio-requisito.md), [`docs/retrospectiva.md`](docs/retrospectiva.md), [`docs/bitacora-ia.md`](docs/bitacora-ia.md), [`docs/guion-demo.md`](docs/guion-demo.md) |
+| 6 | Práctica DevOps (GitHub Actions, pruebas y despliegue) | `entregas/6-devops/` | [`docs/devops/`](docs/devops/), [`.github/workflows/`](.github/workflows/), [`Dockerfile`](Dockerfile), [`CONTRIBUTING.md`](CONTRIBUTING.md) (estrategia de ramas) |
 
 ## Qué hace
 
@@ -45,7 +46,15 @@ pip install -r requirements-dev.txt
 python -m app                      # http://127.0.0.1:8000
 ```
 
-La primera ejecución crea `recircula.db` con datos de demostración. Para reiniciar la demo, borre ese archivo. Variables opcionales: `RECIRCULA_DB` (ruta de la base) y `PORT` (puerto).
+La primera ejecución crea `recircula.db` con datos de demostración. Para reiniciar la demo, borre ese archivo. Variables opcionales: `RECIRCULA_DB` (ruta de la base), `PORT` (puerto) y `RECIRCULA_TOKEN_OPERACION` (secreto que habilita `/api/operacion`; vea `.env.example`).
+
+### Con Docker (la versión desplegada)
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/diobxp/recircula-campus:estable
+```
+
+O, con datos persistentes y el secreto en `.env`: `docker compose up`. Detalles del pipeline, los secretos y la recuperación en [`docs/devops/`](docs/devops/README.md).
 
 Para el experimento Lean Startup, `RECIRCULA_PROTOTIPO=antes python -m app` muestra la versión previa a la mejora de la lista de espera (ver `docs/lean-startup/`).
 
@@ -55,7 +64,7 @@ En la interfaz, use el selector **“Estás usando la app como”** (arriba a la
 
 ```bash
 ruff check .                                   # análisis estático
-pytest                                         # 109 pruebas
+pytest                                         # 116 pruebas
 pytest tests/unit                              # reglas de negocio (rápidas, sin BD ni HTTP)
 pytest tests/integracion                       # flujo principal por HTTP, errores, permisos, accesibilidad
 pytest --cov --cov-report=term-missing         # cobertura de líneas y ramas de app/
@@ -106,7 +115,7 @@ git push -u origin main
 bash scripts/crear_issues_github.sh <usuario>/recircula-campus   # opcional, requiere gh
 ```
 
-Después: proteja `main` (exigir PR, check **CI** y una aprobación) y configure el tablero según `docs/kanban.md`.
+Después: proteja `main` según [`CONTRIBUTING.md`](CONTRIBUTING.md) (PR con una aprobación y checks del CI) y configure el tablero según `docs/kanban.md`.
 
 ## Limitaciones conocidas
 
