@@ -1,0 +1,14 @@
+# Entorno local reproducible: `docker compose up` (lee los secretos de .env, que no se versiona).
+services:
+  recircula:
+    image: ${IMAGEN:-ghcr.io/diobxp/recircula-campus:estable}
+    build: .
+    ports:
+      - "${PUERTO_LOCAL:-8000}:8000"
+    environment:
+      RECIRCULA_TOKEN_OPERACION: ${RECIRCULA_TOKEN_OPERACION:-}
+    volumes:
+      - datos:/datos
+    restart: unless-stopped
+volumes:
+  datos:
