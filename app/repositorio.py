@@ -109,6 +109,11 @@ class Repositorio:
         with self._candado:
             return self._con.execute(sql, params).lastrowid or 0
 
+    def conteos(self) -> dict[str, int]:
+        """Totales por tabla para la verificación operativa (HU-13)."""
+        tablas = ("usuarios", "recursos", "solicitudes", "ordenes")
+        return {t: self._q(f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in tablas}
+
     # --- usuarios -----------------------------------------------------------
     @staticmethod
     def _usuario(f: sqlite3.Row) -> Usuario:

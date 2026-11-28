@@ -5,7 +5,9 @@ ficticio. No hay contraseñas ni datos reales (prototipo académico).
 """
 from __future__ import annotations
 
+import hmac
 import logging
+import time
 from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
@@ -16,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app import __version__
 from app.dominio import (
     ConflictoDeFechas,
     ErrorDominio,
@@ -33,6 +36,7 @@ from app.repositorio import Repositorio
 from app.servicios import ServicioReCircula
 
 log = logging.getLogger("recircula")
+log_acceso = logging.getLogger("recircula.acceso")
 ESTATICOS = Path(__file__).parent / "static"
 
 #: Traducción estable de errores de dominio a códigos HTTP (RNF-03).
@@ -76,9 +80,16 @@ def _rango(p: Periodo) -> dict:
 
 
 def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = datetime.now,
-               sembrar: bool = False, mejora_espera: bool = True) -> FastAPI:
+               sembrar: bool = False, mejora_espera: bool = True,
+               token_operacion: str | None = None, version: str | None = None,
+               commit: str | None = None) -> FastAPI:
     """`mejora_espera=False` reproduce el prototipo "antes" del experimento Lean Startup:
-    la solicitud en espera solo muestra una nota fija, sin posición ni fecha."""
+    la solicitud en espera solo muestra una nota fija, sin posición ni fecha.
+
+    `token_operacion` protege `/api/operacion`; llega desde una variable de entorno o un
+    secreto del pipeline y nunca se escribe en respuestas ni en registros (HU-13)."""
+    version = version or __version__
+    commit = commit or "local"
     repo = Repositorio(ruta_db)
     srv = ServicioReCircula(repo, reloj)
     if sembrar and not repo.listar_usuarios():
@@ -86,9 +97,30 @@ def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = dateti
 
         sembrar_datos(srv)
 
-    app = FastAPI(title="ReCircula Campus", version="1.0.0",
+    app = FastAPI(title="ReCircula Campus", version=version,
                   description="Préstamo y reparación de tecnología estudiantil (MVP académico)")
     app.state.servicio = srv
+    app.state.commit = commit
+    metricas = {"peticiones": 0, "errores_5xx": 0, "inicio": time.monotonic(),
+                "iniciado_en": datetime.now().isoformat(timespec="seconds")}
+
+    # --- registro de acceso (CA-13.4): una línea por petición, sin cabeceras ---------
+    @app.middleware("http")
+    async def _registrar(request: Request, siguiente):
+        t0 = time.perf_counter()
+        estado_http = 500
+        try:
+            respuesta = await siguiente(request)
+            estado_http = respuesta.status_code
+            return respuesta
+        finally:
+            ms = (time.perf_counter() - t0) * 1000
+            metricas["peticiones"] += 1
+            if estado_http >= 500:
+                metricas["errores_5xx"] += 1
+            usuario = request.headers.get("x-usuario-id", "-")
+            log_acceso.info("%s %s %s %.1fms usuario=%s", request.method, request.url.path,
+                            estado_http, ms, usuario if usuario.isdigit() else "-")
 
     # --- manejo de errores (RNF-03) ---------------------------------------------
     @app.exception_handler(ErrorDominio)
@@ -163,8 +195,31 @@ def create_app(ruta_db: str = ":memory:", reloj: Callable[[], datetime] = dateti
     # --- rutas --------------------------------------------------------------------
     @app.get("/api/salud")
     def salud():
-        return {"estado": "ok", "hoy": srv.hoy().isoformat(),
+        return {"estado": "ok", "version": version, "commit": commit,
+                "hoy": srv.hoy().isoformat(),
                 "prototipo": "despues" if mejora_espera else "antes"}
+
+    @app.get("/api/operacion")
+    def operacion(x_token_operacion: str | None = Header(default=None)):
+        """Resumen operativo para verificar un despliegue (CA-13.2, CA-13.3)."""
+        if not token_operacion:
+            return JSONResponse(status_code=503, content={
+                "error": "no_configurado",
+                "detalle": "Defina RECIRCULA_TOKEN_OPERACION para habilitar este recurso."})
+        if not x_token_operacion or not hmac.compare_digest(
+                x_token_operacion.encode(), token_operacion.encode()):
+            return JSONResponse(status_code=401, content={
+                "error": "no_autorizado", "detalle": "Token de operación ausente o incorrecto."})
+        try:
+            conteos = repo.conteos()
+            base = "ok"
+        except Exception:  # pragma: no cover - solo si la base no responde
+            log.exception("La base de datos no responde")
+            conteos, base = {}, "error"
+        return {"version": version, "commit": commit, "iniciado_en": metricas["iniciado_en"],
+                "segundos_activo": round(time.monotonic() - metricas["inicio"]),
+                "peticiones": metricas["peticiones"], "errores_5xx": metricas["errores_5xx"],
+                "base_de_datos": base, "conteos": conteos}
 
     @app.get("/api/usuarios")
     def usuarios():
