@@ -13,7 +13,7 @@ flowchart LR
     gh -->|etiqueta vX.Y.Z| cd["Workflow Despliegue"]
     sec[("GitHub Secrets<br/>RECIRCULA_TOKEN_OPERACION")] -.-> ci
     sec -.-> cd
-    cd -->|"push :X.Y.Z, :sha-xxxxxxx"| ghcr[("GHCR<br/>ghcr.io/diobxp/recircula-campus")]
+    cd -->|"push :X.Y.Z, :sha-xxxxxxx"| ghcr[("GHCR<br/>ghcr.io/jesuslpe/recircula-campus")]
     cd -->|"verificación OK → :estable"| ghcr
     rec["Workflow Recuperar<br/>(manual)"] -->|":estable → versión anterior"| ghcr
     ghcr -->|docker run / compose| local["Equipo del docente o del equipo<br/>Contenedor: FastAPI + SQLite en volumen /datos"]
@@ -49,9 +49,9 @@ flowchart LR
 ## 3. Ejecutar la versión desplegada (entorno local reproducible)
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/diobxp/recircula-campus:estable
+docker run --rm -p 8000:8000 ghcr.io/jesuslpe/recircula-campus:estable
 # o una versión concreta
-docker run --rm -p 8000:8000 ghcr.io/diobxp/recircula-campus:1.1.0
+docker run --rm -p 8000:8000 ghcr.io/jesuslpe/recircula-campus:1.1.0
 ```
 
 Con persistencia y secreto: copie `.env.example` como `.env`, complete el token y ejecute `docker compose up`. El archivo `.env` está en `.gitignore`. Sin Docker: `pip install -r requirements.txt && python -m app` (ver README).

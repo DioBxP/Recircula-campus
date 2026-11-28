@@ -51,7 +51,7 @@ La primera ejecución crea `recircula.db` con datos de demostración. Para reini
 ### Con Docker (la versión desplegada)
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/diobxp/recircula-campus:estable
+docker run --rm -p 8000:8000 ghcr.io/jesuslpe/recircula-campus:estable
 ```
 
 O, con datos persistentes y el secreto en `.env`: `docker compose up`. Detalles del pipeline, los secretos y la recuperación en [`docs/devops/`](docs/devops/README.md).
