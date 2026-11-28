@@ -25,8 +25,8 @@ En Windows: `set RECIRCULA_PROTOTIPO=antes` y luego `python -m app`. Borre `reci
 - `capturas/antes-*.png` y `capturas/despues-*.png`: prueba piloto **simulada** (no son participantes).
 - `capturas/comparacion-*.png`: antes/después lado a lado.
 - Defecto hallado en el piloto (la lista de espera se atascaba al rechazar o cancelar una pendiente):
-  commits `895c4df` (rojo) y `7a1c57c` (verde); salida en `docs/evidencias/tdd/ciclo4-*.txt`.
-- Mejora: commit `fd5363a` (`ServicioReCircula.info_espera`, interfaz y prueba antes/después).
+  commits `2b19302` (rojo) y `af73e12` (verde); salida en `docs/evidencias/tdd/ciclo4-*.txt`.
+- Mejora: commit `ad0df59` (`ServicioReCircula.info_espera`, interfaz y prueba antes/después).
 
 Los resultados con participantes reales **no** están aquí: se registran en la planilla del Anexo B del ensayo (guion en el Anexo A).
 

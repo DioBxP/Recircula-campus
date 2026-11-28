@@ -8,7 +8,7 @@
 | # | Fecha | Objetivo | Fragmento relevante generado | Comprobación realizada por la IA | Errores detectados | Comprobación del equipo | Decisión final |
 |---|---|---|---|---|---|---|---|
 | 1 | 25/11/2026 | Proponer backlog, criterios y RNF | `docs/backlog.md` (12 historias, RNF-01..05) | Se contrastó con las reglas del enunciado del Proyecto 2 | — | | |
-| 2 | 25/11/2026 | Implementar RN-01..03 con TDD | `app/dominio.py`; commits `52f5213`…`fba4e1c` | Rojo y verde ejecutados y guardados en `docs/evidencias/tdd/` | — | | |
+| 2 | 25/11/2026 | Implementar RN-01..03 con TDD | `app/dominio.py`; commits `9fc3792`…`a988e5b` | Rojo y verde ejecutados y guardados en `docs/evidencias/tdd/` | — | | |
 | 3 | 25/11/2026 | Servicio, persistencia y API | `app/servicios.py`, `app/repositorio.py`, `app/api.py` | 98 pruebas, cobertura ≈ 98 %, ruff | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` **falló**: aprobar una solicitud en espera devolvía “conflicto de fechas” en lugar de “transición inválida”. Se corrigió el orden de validación (`exigir_transicion`) | | |
 | 4 | 25/11/2026 | Interfaz web accesible | `app/static/*` | Captura con navegador automatizado; pruebas de accesibilidad estáticas | Faltaba un favicon (error 404 en la consola); se corrigió | | |
 | 5 | 25/11/2026 | Pipeline de CI | `.github/workflows/ci.yml` | Se ejecutaron localmente los mismos pasos | No se pudo correr en GitHub desde el entorno de la IA: **verificar la primera ejecución real en Actions** | | |

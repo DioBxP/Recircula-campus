@@ -4,11 +4,11 @@
 
 Actividad integradora *Kanban + Extreme Programming* · Modelado Ágil de Software IS-505 · 2026-2 · Proyecto 2.
 
-[![CI](https://github.com/DioBxP/recircula-campus/actions/workflows/ci.yml/badge.svg)](https://github.com/DioBxP/recircula-campus/actions/workflows/ci.yml)
+[![CI](https://github.com/JesusLPE/recircula-campus/actions/workflows/ci.yml/badge.svg)](https://github.com/JesusLPE/recircula-campus/actions/workflows/ci.yml)
 
 | | |
 |---|---|
-| **Equipo** | Integrante 1 · Integrante 2 · Integrante 3 · Integrante 4 · Integrante 5 |
+| **Equipo** | Bacusoy Piguave Diocles Miguel · Mero Barcia Adonis Joeth · Palma Pérez Jesús Leonel · Vera Bailón Eddy Alexander |
 | **Tablero Kanban** | https://github.com/users/OWNER/projects/N (completar) |
 | **Docente** | Ing. Israel Julio Gómez, Mg. |
 

@@ -6,9 +6,9 @@ Cada ciclo quedó en commits separados. En `docs/evidencias/tdd/` se guardó la 
 
 | Ciclo | Regla | 🔴 Rojo (prueba primero) | 🟢 Verde (mínimo código) | 🔵 Refactorización (pruebas en verde) |
 |---|---|---|---|---|
-| 1 | RN-01 Fechas superpuestas no se confirman | `52f5213` · `ciclo1-rojo.txt`: `ModuleNotFoundError` | `97c9650` · `ciclo1-verde.txt`: 7 passed | `02487a6` · jerarquía `ErrorDominio` con códigos estables |
-| 2 | RN-02 Recurso averiado no se presta | `81c30c0` · `ciclo2-rojo.txt`: `ImportError EstadoRecurso` | `11cd47b` · 12 passed | `589851d` · mensajes de motivo por estado, imports ordenados |
-| 3 | RN-03 La devolución libera disponibilidad | `003e4a5` · `ciclo3-rojo.txt`: `ImportError Solicitud` | `6c168e5` · 17 passed (condicionales `if`) | `fba4e1c` · **tabla de transiciones** que reemplaza los `if` repetidos; `ESTADOS_QUE_OCUPAN` |
+| 1 | RN-01 Fechas superpuestas no se confirman | `9fc3792` · `ciclo1-rojo.txt`: `ModuleNotFoundError` | `2fd82b7` · `ciclo1-verde.txt`: 7 passed | `b98157f` · jerarquía `ErrorDominio` con códigos estables |
+| 2 | RN-02 Recurso averiado no se presta | `0d89473` · `ciclo2-rojo.txt`: `ImportError EstadoRecurso` | `4780aac` · 12 passed | `d436d03` · mensajes de motivo por estado, imports ordenados |
+| 3 | RN-03 La devolución libera disponibilidad | `539805f` · `ciclo3-rojo.txt`: `ImportError Solicitud` | `0a1d538` · 17 passed (condicionales `if`) | `a988e5b` · **tabla de transiciones** que reemplaza los `if` repetidos; `ESTADOS_QUE_OCUPAN` |
 
 > ⚠️ **Transparencia:** estos tres ciclos los generó un asistente de IA (ver `docs/bitacora-ia.md`). El equipo debe **reproducir al menos un ciclo en pareja**, por ejemplo con HU-12 o una regla nueva, y registrarlo en la tabla siguiente con sus propios commits.
 
@@ -37,10 +37,10 @@ Se trabaja en parejas en las historias críticas: HU-02, HU-03, HU-04, HU-05, HU
 
 | Refactorización | Motivo | Respaldo |
 |---|---|---|
-| Errores de dominio con `codigo` estable (`02487a6`) | Traducir a HTTP sin `if` por tipo de error | 7 pruebas de RN-01 en verde |
-| Tabla `TRANSICIONES` en `Solicitud` (`fba4e1c`) | Eliminar cuatro bloques `if` duplicados; agregar una transición pasa a ser una línea | 17 pruebas de estados en verde |
-| Tabla `TRANSICIONES_RECURSO` (`aca6967`) | CR-01 agregó dos estados; la tabla evitó ramificar `Recurso` | Pruebas de recurso y RN-02 en verde |
-| `exigir_transicion` separado de `_transicionar` (`98ca121`) | El servicio necesitaba validar el estado **antes** de chequear conflictos, para dar el error correcto | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` falló, lo que llevó al cambio |
+| Errores de dominio con `codigo` estable (`b98157f`) | Traducir a HTTP sin `if` por tipo de error | 7 pruebas de RN-01 en verde |
+| Tabla `TRANSICIONES` en `Solicitud` (`a988e5b`) | Eliminar cuatro bloques `if` duplicados; agregar una transición pasa a ser una línea | 17 pruebas de estados en verde |
+| Tabla `TRANSICIONES_RECURSO` (`1fac725`) | CR-01 agregó dos estados; la tabla evitó ramificar `Recurso` | Pruebas de recurso y RN-02 en verde |
+| `exigir_transicion` separado de `_transicionar` (`ce16075`) | El servicio necesitaba validar el estado **antes** de chequear conflictos, para dar el error correcto | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` falló, lo que llevó al cambio |
 | Panel con funciones auxiliares `solicitudes()` y `ordenes()` | Eliminar SQL repetido | `test_panel_cuenta_...` en verde |
 
 ## 4. Diseño simple y propiedad colectiva
