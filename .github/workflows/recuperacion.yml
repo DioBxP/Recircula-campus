@@ -1,0 +1,66 @@
+# Recuperación: vuelve a apuntar la etiqueta "estable" a una versión anterior ya publicada.
+# Se ejecuta a mano desde la pestaña Actions (Run workflow) indicando la versión, p. ej. 1.1.0.
+name: Recuperar versión estable
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión publicada a la que se vuelve (sin la v), p. ej. 1.1.0"
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: despliegue-estable
+  cancel-in-progress: false
+
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    environment:
+      name: estable
+      url: https://github.com/${{ github.repository }}/pkgs/container/recircula-campus
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Iniciar sesión en GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Descargar la versión elegida
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          IMAGEN="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/recircula-campus"
+          echo "IMAGEN=$IMAGEN" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          docker pull "$IMAGEN:estable" && echo "estable apuntaba a: $(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$IMAGEN:estable")" || true
+          docker pull "$IMAGEN:$VERSION"
+
+      - name: Preparar el token de operación (secreto)
+        env:
+          TOKEN_SECRETO: ${{ secrets.RECIRCULA_TOKEN_OPERACION }}
+        run: |
+          TOKEN="${TOKEN_SECRETO:-$(openssl rand -hex 16)}"
+          echo "::add-mask::$TOKEN"
+          echo "RECIRCULA_TOKEN_OPERACION=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Verificar la versión antes de restaurarla
+        run: |
+          docker run -d --name recircula -p 8000:8000 -e RECIRCULA_TOKEN_OPERACION "$IMAGEN:$VERSION"
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' recircula)" = healthy ] && break; sleep 1
+          done
+          python3 scripts/verificar_despliegue.py http://127.0.0.1:8000 | tee verificacion.txt
+
+      - name: Apuntar "estable" a la versión verificada
+        run: |
+          docker tag "$IMAGEN:$VERSION" "$IMAGEN:estable"
+          docker push "$IMAGEN:estable"
+          {
+            echo "## Recuperación"
+            echo "estable → **$VERSION**"
+            echo '```'; cat verificacion.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

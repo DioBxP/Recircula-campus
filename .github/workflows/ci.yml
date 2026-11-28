@@ -1,6 +1,7 @@
 # Integración continua de ReCircula Campus.
 # Se ejecuta en cada push y en cada pull request: un cambio solo se integra a main
-# si el análisis estático, todas las pruebas y el umbral de cobertura pasan.
+# si el análisis estático, todas las pruebas, el umbral de cobertura y la verificación
+# de la imagen del contenedor pasan.
 name: CI
 
 on:
@@ -8,6 +9,7 @@ on:
     branches: ["**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -54,3 +56,58 @@ jobs:
           RECIRCULA_DB=/tmp/humo.db PORT=8099 python -m app &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8099/api/salud && exit 0; sleep 1; done
           echo "La aplicación no respondió" && exit 1
+
+  imagen-y-verificacion:
+    name: Construir imagen y verificar el producto
+    needs: calidad-y-pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen del contenedor
+        run: |
+          docker build \
+            --build-arg VERSION="$(python3 -c 'import re;print(re.search(r"__version__ = \"(.+)\"", open("app/__init__.py").read())[1])')" \
+            --build-arg COMMIT="${GITHUB_SHA::7}" \
+            -t recircula-campus:ci .
+
+      - name: Preparar el token de operación (secreto, nunca se imprime)
+        env:
+          TOKEN_SECRETO: ${{ secrets.RECIRCULA_TOKEN_OPERACION }}
+        run: |
+          # Si el repositorio no tiene el secreto (por ejemplo, en un fork), se genera uno temporal.
+          TOKEN="${TOKEN_SECRETO:-$(openssl rand -hex 16)}"
+          echo "::add-mask::$TOKEN"
+          echo "RECIRCULA_TOKEN_OPERACION=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Levantar el contenedor
+        run: |
+          docker run -d --name recircula -p 8000:8000 \
+            -e RECIRCULA_TOKEN_OPERACION recircula-campus:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' recircula)" = healthy ] && break
+            sleep 1
+          done
+          docker inspect -f 'Estado de salud: {{.State.Health.Status}}' recircula
+
+      - name: Verificar recorrido principal, casos de error y operación
+        run: python3 scripts/verificar_despliegue.py http://127.0.0.1:8000 | tee verificacion.txt
+
+      - name: Registros del contenedor (el token no debe aparecer)
+        if: always()
+        run: |
+          docker logs recircula 2>&1 | tee registros.txt
+          if grep -qF "$RECIRCULA_TOKEN_OPERACION" registros.txt; then
+            echo "::error::El token de operación apareció en los registros"; exit 1
+          fi
+          echo "Revisado: el token no aparece en los registros."
+
+      - name: Resumen de la ejecución
+        if: always()
+        run: |
+          {
+            echo "## Verificación del contenedor"
+            echo '```'
+            cat verificacion.txt 2>/dev/null || echo "(sin resultado)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,86 @@
+# Despliegue de ReCircula Campus en GitHub Container Registry (GHCR).
+# Se activa al publicar una etiqueta de versión (v1.2.3). La imagen se construye, se publica
+# con su versión, se verifica ejecutándola, y solo entonces se promueve a la etiqueta "estable".
+name: Despliegue
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: despliegue-estable
+  cancel-in-progress: false
+
+jobs:
+  publicar-y-promover:
+    runs-on: ubuntu-latest
+    environment:
+      name: estable
+      url: https://github.com/${{ github.repository }}/pkgs/container/recircula-campus
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Datos de la versión
+        run: |
+          IMAGEN="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/recircula-campus"
+          VERSION="${GITHUB_REF_NAME#v}"
+          CODIGO=$(python3 -c 'import re;print(re.search(r"__version__ = \"(.+)\"", open("app/__init__.py").read())[1])')
+          if [ "$VERSION" != "$CODIGO" ]; then
+            echo "::error::La etiqueta v$VERSION no coincide con __version__ = $CODIGO"; exit 1
+          fi
+          echo "IMAGEN=$IMAGEN" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Versión a desplegar: $VERSION (commit ${GITHUB_SHA::7})"
+
+      - name: Iniciar sesión en GHCR (token automático de GitHub)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Construir y publicar la versión
+        run: |
+          docker build --build-arg VERSION="$VERSION" --build-arg COMMIT="${GITHUB_SHA::7}" \
+            -t "$IMAGEN:$VERSION" -t "$IMAGEN:sha-${GITHUB_SHA::7}" .
+          docker push "$IMAGEN:$VERSION"
+          docker push "$IMAGEN:sha-${GITHUB_SHA::7}"
+
+      - name: Preparar el token de operación (secreto)
+        env:
+          TOKEN_SECRETO: ${{ secrets.RECIRCULA_TOKEN_OPERACION }}
+        run: |
+          TOKEN="${TOKEN_SECRETO:-$(openssl rand -hex 16)}"
+          echo "::add-mask::$TOKEN"
+          echo "RECIRCULA_TOKEN_OPERACION=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Ejecutar la imagen publicada y verificarla
+        run: |
+          docker run -d --name recircula -p 8000:8000 -e RECIRCULA_TOKEN_OPERACION "$IMAGEN:$VERSION"
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' recircula)" = healthy ] && break; sleep 1
+          done
+          python3 scripts/verificar_despliegue.py http://127.0.0.1:8000 | tee verificacion.txt
+
+      - name: Promover a "estable" (solo si la verificación pasó)
+        run: |
+          docker tag "$IMAGEN:$VERSION" "$IMAGEN:estable"
+          docker push "$IMAGEN:estable"
+          echo "estable → $VERSION"
+
+      - name: Registros y resumen
+        if: always()
+        run: |
+          docker logs recircula > registros.txt 2>&1 || true
+          if grep -qF "$RECIRCULA_TOKEN_OPERACION" registros.txt; then
+            echo "::error::El token apareció en los registros"; exit 1
+          fi
+          {
+            echo "## Despliegue v$VERSION"
+            echo "- Imagen: \`$IMAGEN:$VERSION\` (también \`sha-${GITHUB_SHA::7}\`)"
+            echo "- Ejecutar: \`docker run -p 8000:8000 $IMAGEN:estable\`"
+            echo "### Verificación"
+            echo '```'; cat verificacion.txt 2>/dev/null; echo '```'
+            echo "### Últimas líneas del registro"
+            echo '```'; tail -n 15 registros.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
