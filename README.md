@@ -4,12 +4,12 @@
 
 Actividad integradora *Kanban + Extreme Programming* · Modelado Ágil de Software IS-505 · 2026-2 · Proyecto 2.
 
-[![CI](https://github.com/JesusLPE/recircula-campus/actions/workflows/ci.yml/badge.svg)](https://github.com/JesusLPE/recircula-campus/actions/workflows/ci.yml)
+[![CI](https://github.com/DioBxP/Recircula-campus/actions/workflows/ci.yml/badge.svg)](https://github.com/DioBxP/Recircula-campus/actions/workflows/ci.yml)
 
 | | |
 |---|---|
 | **Equipo** | Bacusoy Piguave Diocles Miguel · Mero Barcia Adonis Joeth · Palma Pérez Jesús Leonel · Vera Bailón Eddy Alexander |
-| **Tablero Kanban** | https://github.com/users/OWNER/projects/N (completar) |
+| **Tablero Kanban** | https://github.com/DioBxP/Recircula-campus/blob/main/docs/kanban.md |
 | **Docente** | Ing. Israel Julio Gómez, Mg. |
 
 ## Actividades del curso
@@ -51,7 +51,7 @@ La primera ejecución crea `recircula.db` con datos de demostración. Para reini
 ### Con Docker (la versión desplegada)
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/jesuslpe/recircula-campus:estable
+docker run --rm -p 8000:8000 ghcr.io/diobxp/recircula-campus:estable
 ```
 
 O, con datos persistentes y el secreto en `.env`: `docker compose up`. Detalles del pipeline, los secretos y la recuperación en [`docs/devops/`](docs/devops/README.md).
@@ -122,3 +122,21 @@ Después: proteja `main` según [`CONTRIBUTING.md`](CONTRIBUTING.md) (PR con una
 - La identificación es simulada (cabecera `X-Usuario-Id`); en producción se usaría el inicio de sesión institucional.
 - El panel cuenta eventos del prototipo y **no** mide ahorro económico ni residuos reales.
 - No hay notificaciones (HU-11) ni calificación al devolver (HU-12): quedaron fuera del MVP.
+
+## Evidencias públicas de cierre
+
+Main conserva la versión 1.1.1. La etiqueta de imagen `estable` se restauró a 1.1.0 después de publicar ambas versiones. La recuperación no revierte los commits de main. El paquete admite descarga pública.
+
+| Evidencia | Enlace |
+|---|---|
+| PR 1 aprobado e integrado | https://github.com/DioBxP/Recircula-campus/pull/1 |
+| PR 2 aprobado e integrado | https://github.com/DioBxP/Recircula-campus/pull/2 |
+| CI fallida RN-01 | https://github.com/DioBxP/Recircula-campus/actions/runs/46209014559 |
+| CI corregida | https://github.com/DioBxP/Recircula-campus/actions/runs/46210105554 |
+| Despliegue 1.1.0 | https://github.com/DioBxP/Recircula-campus/actions/runs/46204758950 |
+| Despliegue 1.1.1 | https://github.com/DioBxP/Recircula-campus/actions/runs/46207448317 |
+| Recuperación a 1.1.0 | https://github.com/DioBxP/Recircula-campus/actions/runs/46208208910 |
+| Demo integradora de seis minutos | https://github.com/DioBxP/Recircula-campus/releases/download/v1.1.0/Demo_ReCircula_Campus_6_minutos.mp4 |
+| Demo DevOps de cuatro minutos | https://github.com/DioBxP/Recircula-campus/releases/download/v1.1.0/Demo_DevOps_ReCircula_4_minutos.mp4 |
+
+Los videos documentan el prototipo con capturas y texto. Los resultados de publicación y recuperación posteriores se acreditan con las ejecuciones enlazadas. La validación con personas y la rotación de parejas requieren registros propios. Las fechas del tablero y sus métricas son una simulación identificada.

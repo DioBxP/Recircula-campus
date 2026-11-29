@@ -1,77 +1,45 @@
-# Prácticas XP · evidencias
+# Prácticas XP y evidencia técnica
 
-## 1. TDD: ciclos rojo → verde → refactorización
+## TDD conservado
 
-Cada ciclo quedó en commits separados. En `docs/evidencias/tdd/` se guardó la salida real de pytest de cada paso. Para verlo en el historial: `git log --oneline --reverse`.
-
-| Ciclo | Regla | 🔴 Rojo (prueba primero) | 🟢 Verde (mínimo código) | 🔵 Refactorización (pruebas en verde) |
+| Ciclo | Regla | Rojo | Verde | Refactorización |
 |---|---|---|---|---|
-| 1 | RN-01 Fechas superpuestas no se confirman | `9fc3792` · `ciclo1-rojo.txt`: `ModuleNotFoundError` | `2fd82b7` · `ciclo1-verde.txt`: 7 passed | `b98157f` · jerarquía `ErrorDominio` con códigos estables |
-| 2 | RN-02 Recurso averiado no se presta | `0d89473` · `ciclo2-rojo.txt`: `ImportError EstadoRecurso` | `4780aac` · 12 passed | `d436d03` · mensajes de motivo por estado, imports ordenados |
-| 3 | RN-03 La devolución libera disponibilidad | `539805f` · `ciclo3-rojo.txt`: `ImportError Solicitud` | `0a1d538` · 17 passed (condicionales `if`) | `a988e5b` · **tabla de transiciones** que reemplaza los `if` repetidos; `ESTADOS_QUE_OCUPAN` |
+| 1 | RN-01 Fechas superpuestas | ModuleNotFoundError en el registro inicial | 7 aprobadas | Jerarquía ErrorDominio y códigos estables; 7 aprobadas |
+| 2 | RN-02 Recurso averiado | Falta EstadoRecurso | 12 aprobadas | Mensajes por estado e imports; 12 aprobadas |
+| 3 | RN-03 Devolución | Falta Solicitud | 17 aprobadas en el archivo de estados | Tabla de transiciones; 29 aprobadas en toda la suite unitaria de ese momento |
+| 4 | Regresión de lista de espera | 2 fallidas y 1 aprobada | 100 aprobadas en ese momento | Reconsideración de promoción después de rechazo o cancelación |
 
-> ⚠️ **Transparencia:** estos tres ciclos los generó un asistente de IA (ver `docs/bitacora-ia.md`). El equipo debe **reproducir al menos un ciclo en pareja**, por ejemplo con HU-12 o una regla nueva, y registrarlo en la tabla siguiente con sus propios commits.
+Evidencia: `docs/evidencias/tdd/`. Los conteos corresponden a momentos y alcances distintos; la suite base actual tiene 109 pruebas. Los registros iniciales fueron preparados con asistencia de IA y no se atribuyen a sesiones humanas del equipo.
 
-| Ciclo del equipo | Regla | Pareja (conductor / observador) | Commit rojo | Commit verde | Commit refactor |
-|---|---|---|---|---|---|
-| 4 | | | | | |
+## Parejas y propiedad colectiva
 
-## 2. Programación en parejas y rotación (completar con datos REALES)
+La política contempla conductor y observador, alternancia cada 25 minutos y cambio de compañero entre sesiones. No se aportó un registro con fechas, duración y cambios de rol que acredite su aplicación. La coautoría de commits y la contribución por módulo no prueban por sí solas una sesión de parejas.
 
-Se trabaja en parejas en las historias críticas: HU-02, HU-03, HU-04, HU-05, HU-06 y CR-01. Se alterna conductor y observador cada 25 minutos y se rotan las parejas cada semana. En los commits hechos en pareja se agrega la línea `Co-authored-by:` con la segunda persona, así GitHub muestra a ambas.
+Los integrantes pueden revisar cualquier módulo. La separación de dominio, servicio, persistencia y API favorece explicación compartida; ruff y las pruebas sostienen el estilo y las regresiones.
 
-| Fecha | Historia / tarea | Conductor | Observador | Duración | Cambios de rol | Commit(s) |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+## Refactorización y diseño simple
 
-**Rotación de responsabilidades del ejercicio:**
+- ErrorDominio: traduce errores del dominio a respuestas HTTP con códigos estables.
+- TRANSICIONES y TRANSICIONES_RECURSO: centralizan estados y evitan condicionales duplicados.
+- exigir_transicion: valida el estado antes del conflicto para responder con el error correcto.
+- Consultas auxiliares: reducen SQL repetido en el panel.
 
-| Semana | Facilitación del flujo | Enlace usuario/cliente | Desarrollo en pareja | Calidad/integración |
-|---|---|---|---|---|
-| 1–7 nov | | | | |
-| 8–14 nov | | | | |
-| 15–21 nov | | | | |
-| 22–27 nov | | | | |
+El MVP usa FastAPI, SQLite y una interfaz sin framework adicional. Las reglas críticas tienen casos positivos, negativos y de concurrencia.
 
-## 3. Refactorizaciones respaldadas por pruebas
+## Integración continua comprobada
 
-| Refactorización | Motivo | Respaldo |
-|---|---|---|
-| Errores de dominio con `codigo` estable (`b98157f`) | Traducir a HTTP sin `if` por tipo de error | 7 pruebas de RN-01 en verde |
-| Tabla `TRANSICIONES` en `Solicitud` (`a988e5b`) | Eliminar cuatro bloques `if` duplicados; agregar una transición pasa a ser una línea | 17 pruebas de estados en verde |
-| Tabla `TRANSICIONES_RECURSO` (`1fac725`) | CR-01 agregó dos estados; la tabla evitó ramificar `Recurso` | Pruebas de recurso y RN-02 en verde |
-| `exigir_transicion` separado de `_transicionar` (`ce16075`) | El servicio necesitaba validar el estado **antes** de chequear conflictos, para dar el error correcto | La prueba `test_al_aprobar_una_las_pendientes_que_chocan_pasan_a_espera` falló, lo que llevó al cambio |
-| Panel con funciones auxiliares `solicitudes()` y `ordenes()` | Eliminar SQL repetido | `test_panel_cuenta_...` en verde |
+Main: https://github.com/DioBxP/Recircula-campus/actions/runs/46175543282.
 
-## 4. Diseño simple y propiedad colectiva
+HU-13: https://github.com/DioBxP/Recircula-campus/actions/runs/46175543288. La matriz Python 3.11/3.12 y el job de construir y verificar contenedor concluyeron correctamente. La reproducción local de HU-13 obtuvo 116 pruebas aprobadas, 98 % de cobertura y ruff sin errores.
 
-- Sin ORM, sin framework de interfaz, sin microservicios. Solo existe lo que piden las historias.
-- El dominio no depende de la base de datos ni de HTTP.
-- Cualquier integrante puede modificar cualquier archivo. Las pruebas y la CI protegen los cambios, y no hay “dueños” de módulos.
-- El estilo es uniforme gracias a `ruff`, que corre en la CI.
+La cobertura combina líneas y ramas de Python; no incluye el JavaScript ni demuestra aceptación humana o certificación completa de accesibilidad. La protección de ramas y la revisión por PR son políticas que deben acreditarse con su configuración y registros reales.
 
-## 5. Integración continua
+## Cierre público posterior
 
-`.github/workflows/ci.yml` corre en **cada push y cada pull request**, con Python 3.11 y 3.12:
+Los PR 1 y 2 fueron propuestos por JesusLPE, aprobados por DioBxP e integrados en main. El commit 288006e de la rama prueba/ci-fallo-controlado produjo una CI fallida en unitarias de Python 3.12; f21c33a restauró la comparación inclusiva y su CI aprobó matriz y contenedor.
 
-1. `ruff check .` (análisis estático)
-2. `pytest tests/unit` (reglas de negocio)
-3. `pytest tests/integracion` (flujo principal por HTTP, errores, permisos y accesibilidad)
-4. Cobertura con umbral mínimo de 85 %; el reporte `coverage.xml` se publica como artefacto
-5. Prueba de humo: la aplicación arranca y `/api/salud` responde
+Fallo: https://github.com/DioBxP/Recircula-campus/actions/runs/46209014559
 
-**Protección de `main`** (Settings → Branches → Add rule): exigir PR, exigir que el check **CI** pase y exigir una aprobación. Así ningún cambio se integra sin pasar la CI.
+Corrección: https://github.com/DioBxP/Recircula-campus/actions/runs/46210105554
 
-## 6. Cobertura: qué se mide y qué no
-
-- Se mide la **cobertura de líneas y ramas** del paquete `app/` (`pytest --cov`), que hoy es aproximadamente 98 %.
-- Indica qué código se ejecutó durante las pruebas, **no** si las pruebas comprueban lo correcto. Por eso la calidad se apoya en las pruebas de reglas críticas con casos negativos, la prueba de concurrencia y la prueba de integración del flujo principal.
-- **No cubre:** el JavaScript de la interfaz, que se verifica manualmente y con las comprobaciones estáticas de accesibilidad, ni el arranque con `uvicorn`, que lo verifica la prueba de humo.
-
-## 7. Revisión manual de accesibilidad (complementa RNF-01)
-
-- [ ] Recorrer toda la página solo con el teclado (Tab, Shift+Tab, Enter); el foco siempre es visible.
-- [ ] El enlace “Saltar al contenido” aparece con el primer Tab.
-- [ ] Un lector de pantalla (NVDA u Orca) anuncia los mensajes de éxito y error.
-- [ ] Con zoom al 200 % no se pierde contenido.
-- [ ] Revisar el contraste con la extensión WAVE o con Lighthouse → Accesibilidad (anotar el puntaje).
+Despliegues: https://github.com/DioBxP/Recircula-campus/actions/runs/46204758950 y https://github.com/DioBxP/Recircula-campus/actions/runs/46207448317. Recuperación: https://github.com/DioBxP/Recircula-campus/actions/runs/46208208910.
