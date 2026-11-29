@@ -64,7 +64,7 @@ class Periodo:
 
     def se_superpone(self, otro: Periodo) -> bool:
         """RN-01: dos periodos chocan si comparten al menos un día."""
-        return self.inicio <= otro.fin and otro.inicio <= self.fin
+        return self.inicio < otro.fin and otro.inicio < self.fin
 
 
 # ---------------------------------------------------------------------------
