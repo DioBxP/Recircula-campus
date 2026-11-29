@@ -1,6 +1,6 @@
 [project]
 name = "recircula-campus"
-version = "1.0.0"
+version = "1.1.1"
 description = "ReCircula Campus: préstamo y reparación de tecnología estudiantil (MVP académico IS-505)"
 requires-python = ">=3.11"
 
