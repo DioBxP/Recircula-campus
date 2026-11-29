@@ -1,33 +1,25 @@
-# Revisiones y retrospectivas semanales (completar con lo que REALMENTE ocurrió)
+# Retrospectiva técnica final de ReCircula Campus
 
-Formato sugerido: **Mantener / Mejorar / Probar**, más una acción concreta con responsable. En la semana siguiente se verifica si la acción se cumplió y qué efecto tuvo en las métricas (`docs/kanban.md`).
+Esta reflexión analiza el producto y los artefactos disponibles al cierre. No se presenta como acta de reuniones semanales sin registro.
 
-## Semana 1 (1–7 nov)
-- **Revisión (qué se mostró al usuario simulado):**
-- **Mantener:**
-- **Mejorar:**
-- **Probar:**
-- **Acción acordada (responsable, fecha):**
+| Mantener | Mejorar | Acción siguiente |
+|---|---|---|
+| Reglas separadas de HTTP y persistencia | Explicación compartida de transiciones y concurrencia | Relacionar cada regla con su prueba durante la exposición |
+| Pruebas de regresión y CI | Evidencia de sesiones de pareja y revisión | Registrar conductor, observador, fecha y resultado en nuevas sesiones |
+| Sistema pull y límites WIP | Medición con fechas reales | Registrar entradas y salidas de todas las etapas |
+| Mensajes de espera calculados | Validación de comprensión con personas | Observar tres tareas y repetir la afectada tras una mejora |
 
-## Semana 2 (8–14 nov)
-- **Revisión:**
-- **¿Se cumplió la acción anterior? ¿Qué cambió en el ciclo o el throughput?**
-- **Mantener / Mejorar / Probar:**
-- **Acción acordada:**
+Kanban hace visibles las esperas: el escenario simulado señala revisión como cuello de botella. XP aporta comprobaciones ejecutables de conflictos, devolución, reparación y mantenimiento. Su combinación resulta adecuada para un producto pequeño que incorpora cambios sin abandonar el recorrido de valor.
 
-## Semana 3 (15–21 nov) · incluye el cambio de requisito CR-01
-- **Revisión:**
-- **¿Cómo absorbió el tablero el cambio? ¿Se respetó el WIP?**
-- **Mantener / Mejorar / Probar:**
-- **Acción acordada:**
+El defecto de lista de espera y el mensaje desactualizado mostraron que un flujo funcional requiere regresiones y una explicación coherente de los estados. La CI y la cobertura permiten comprobar comportamiento técnico, pero no sustituyen aceptación de usuarios, sesiones de parejas ni revisión humana.
 
-## Retrospectiva final (22–27 nov)
-- **¿Qué aportó Kanban (visibilidad, WIP, métricas) y qué aportó XP (TDD, parejas, CI)?**
-- **¿Fue adecuada la combinación Kanban–XP para este problema? ¿Qué cambiaríamos?**
-- **Uso de IA: ¿dónde ayudó, dónde hubo que corregirla y qué riesgo vimos?**
-- **Aportes individuales** (cada integrante, 2–3 líneas):
-  - Integrante 1:
-  - Integrante 2:
-  - Integrante 3:
-  - Integrante 4:
-  - Integrante 5:
+La IA ayudó a preparar código, pruebas, modelos y borradores. La revisión corrigió cifras, referencias, enlaces y afirmaciones sin evidencia. Se mantuvieron identificadas las simulaciones.
+
+## Aportes consignados por el equipo
+
+- Diocles Miguel Bacusoy Piguave: coordinación, visión y planificación, tablero y redacción final.
+- Adonis Joeth Mero Barcia: backlog, criterios, requisitos no funcionales y modelos UML/BPMN.
+- Jesús Leonel Palma Pérez: repositorio, MVP, pruebas y CI, C4 y ADR.
+- Eddy Alexander Vera Bailon: métricas, mejora del flujo, CR-01, trazabilidad y validación técnica.
+
+Estos aportes describen el reparto declarado y no se emplean para inferir reuniones o sesiones que no cuentan con registros.
